@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>TopLad — Memecoin Trader</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Navigation -->
+    <header class="top-nav" id="top-nav">
+      <div class="nav-left">
+        <div class="logo">
+          <div class="logo-icon">T</div>
+          <div class="logo-text">
+            <span class="logo-name">TOPLAD</span>
+            <span class="logo-tagline">TRADE. SCAN. SNIPE.</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-page="overview">
+          <span class="tab-icon">⌂</span>
+          <span class="tab-label">Overview</span>
+        </button>
+        <button class="nav-tab" data-page="scanner">
+          <span class="tab-icon">⌖</span>
+          <span class="tab-label">Scanner</span>
+        </button>
+        <button class="nav-tab" data-page="portfolio">
+          <span class="tab-icon">◫</span>
+          <span class="tab-label">Portfolio</span>
+        </button>
+        <button class="nav-tab" data-page="buys-sells">
+          <span class="tab-icon">⇄</span>
+          <span class="tab-label">Buys & Sells</span>
+        </button>
+        <button class="nav-tab" data-page="intelligence">
+          <span class="tab-icon">◈</span>
+          <span class="tab-label">Intelligence</span>
+          <span class="badge-new">NEW</span>
+        </button>
+        <button class="nav-tab" data-page="filters">
+          <span class="tab-icon">☰</span>
+          <span class="tab-label">Filters</span>
+        </button>
+        <button class="nav-tab" data-page="settings">
+          <span class="tab-icon">⚙</span>
+          <span class="tab-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <div class="wallet-status" id="wallet-status">
+          <span class="wallet-dot offline"></span>
+          <span class="wallet-address" id="wallet-address">Connect Wallet</span>
+          <button class="btn-icon" id="btn-connect-wallet" title="Connect Phantom">↓</button>
+        </div>
+        <button class="btn-icon theme-toggle" id="theme-toggle" title="Toggle theme">☾</button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="main-content">
+      <!-- Pages are injected here by JS -->
+    </main>
+
+    <!-- Mobile Bottom Navigation (iOS-friendly) -->
+    <nav class="mobile-nav" id="mobile-nav">
+      <button class="mobile-tab active" data-page="overview">
+        <span class="mobile-icon">⌂</span>
+        <span>Overview</span>
+      </button>
+      <button class="mobile-tab" data-page="scanner">
+        <span class="mobile-icon">⌖</span>
+        <span>Scanner</span>
+      </button>
+      <button class="mobile-tab" data-page="portfolio">
+        <span class="mobile-icon">◫</span>
+        <span>Portfolio</span>
+      </button>
+      <button class="mobile-tab" data-page="intelligence">
+        <span class="mobile-icon">◈</span>
+        <span>Intel</span>
+      </button>
+      <button class="mobile-tab" data-page="settings">
+        <span class="mobile-icon">⚙</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Global Toast / Notification -->
+    <div id="toast-container"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/mock/mock-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/components/navbar.js"></script>
+  <script src="js/pages/overview.js"></script>
+  <script src="js/pages/scanner.js"></script>
+  <script src="js/pages/filters.js"></script>
+  <script src="js/pages/buys-sells.js"></script>
+  <script src="js/pages/portfolio.js"></script>
+  <script src="js/pages/intelligence.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
