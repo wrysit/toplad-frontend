@@ -10,9 +10,19 @@
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/toplad-intro.css" />
   <link rel="stylesheet" href="css/responsive.css" />
 </head>
 <body>
+  <section id="toplad-intro" aria-label="TopLad introduction">
+    <canvas id="toplad-intro-canvas" aria-hidden="true"></canvas>
+    <div class="toplad-intro-copy">
+      <div class="toplad-intro-mark">TOPLAD</div>
+      <div class="toplad-intro-rule"></div>
+      <div class="toplad-intro-tagline">A new generation of trading intelligence.</div>
+    </div>
+    <button class="toplad-intro-skip" type="button" data-intro-skip>Skip intro</button>
+  </section>
   <div id="app">
     <!-- Top Navigation -->
     <header class="top-nav" id="top-nav">
@@ -116,5 +126,6 @@
   <script src="js/pages/intelligence.js"></script>
   <script src="js/pages/settings.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>
