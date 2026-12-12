@@ -240,6 +240,7 @@
     };
     Object.entries(map).forEach(([id, key]) => { if ($(id)) $(id).value = String(state.settings[key]); });
     $("sound-volume-value").textContent = Number(state.settings.volume) + "%";
+    $("sound-icon").textContent = state.settings.sound === "on" ? "♫" : "×";
     $("settings-saved").textContent = localStorage.getItem(SETTINGS_KEY) ? "Saved on this device" : "Default preferences";
   }
 
@@ -265,6 +266,7 @@
     writeSettings(true);
     $("settings-saved").textContent = "Saved · " + new Date().toLocaleTimeString();
     $("settings-feedback").textContent = "Saved on this device. A recovery snapshot was created before the change.";
+    $("sound-icon").textContent = state.settings.sound === "on" ? "♫" : "×";
     startRefreshLoops();
     toast("Workspace settings saved with a recovery snapshot.", "success");
   }
@@ -1213,6 +1215,7 @@
     $("sound-toggle").addEventListener("click", () => {
       state.settings.sound = state.settings.sound === "on" ? "off" : "on";
       $("sound-icon").textContent = state.settings.sound === "on" ? "♫" : "×";
+      $("setting-sound").value = state.settings.sound;
       writeSettings(true);
       toast("Sound " + (state.settings.sound === "on" ? "enabled" : "muted") + ".");
       if (state.settings.sound === "on") { TopLadAudio.ensure(); TopLadAudio.play("click"); }

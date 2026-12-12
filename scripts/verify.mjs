@@ -51,7 +51,7 @@ if (/USE_MOCK_DATA:\s*true|PAPER_TRADING_ENABLED:\s*true|demoTrade|sampleTokens/
 if (swap.includes("https://api.jup.ag") || swap.includes("/api/solana-rpc")) {
   throw new Error("Wallet execution/RPC must use the same-origin TopLad gateway.");
 }
-if (!gateway.includes("JUPITER_API_KEY_MISSING")) throw new Error("Live Jupiter order/execute must fail closed without an API key.");
+if (!gateway.includes('if (jupiterKey) headers["x-api-key"]=jupiterKey') || !gateway.includes('if (key) headers["x-api-key"]=key')) throw new Error("Jupiter must support the keyless rate-limited tier and optional private API key.");
 if (!gateway.includes('action === "solana-rpc"') || !gateway.includes('action === "jupiter-order"') || !gateway.includes('action === "jupiter-execute"')) {
   throw new Error("Required allow-listed wallet routes are missing from the gateway.");
 }
@@ -66,4 +66,4 @@ console.log("- Button IDs: " + buttonIds.length + " bound");
 console.log("- Vercel API functions: " + apiFiles.length);
 console.log("- Mock mode: disabled");
 console.log("- Paper trading: disabled");
-console.log("- Phantom/Jupiter: same-origin gateway, key-gated");
+console.log("- Phantom/Jupiter: same-origin gateway, explicit Phantom approval, keyless low-rate fallback");

@@ -12,7 +12,7 @@
     try{
       let prefs={};
       try{prefs=JSON.parse(localStorage.getItem('toplad-workspace-settings-v1')||'{}')}catch{}
-      if(prefs.introSound===false||prefs.soundPack==='off'||Number(prefs.volume??35)<=0)return;
+      if(prefs.introSound===false||prefs.sound==='off'||prefs.soundPack==='off'||Number(prefs.volume??35)<=0)return;
       const AudioCtx=window.AudioContext||window.webkitAudioContext;
       if(!AudioCtx)return;
       introAudio ||= new AudioCtx();

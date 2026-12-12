@@ -5,15 +5,16 @@ TopLad is a mobile-first Solana trading terminal. The root page is the existing 
 ## Runtime architecture
 
 - Static frontend: HTML, CSS and vanilla JavaScript in `terminal/`.
-- Single serverless API route: `api/gateway.js`. All backend data requests and optional provider requests use this one allow-listed gateway.
-- Existing trading backend: server-side reads are proxied to the stable `toplad-trading-agent-964p` deployment. This frontend branch does not modify the original backend repository or its Redis records.
-- Wallet: Phantom connection is client-side. The terminal reads balances via the backend's read-only Solana RPC proxy. Swap orders are assembled by Jupiter, signed inside Phantom and relayed to Jupiter only after the user approves.
+- Single serverless API route: `api/gateway.js`. All provider requests from the browser use this one allow-listed server-side gateway.
+- Core market and wallet data are fetched directly from fixed public provider APIs through the single server-side gateway. The terminal does not depend on the protected legacy backend for prices, discovery, quotes, charts, risk, research or wallet reads.
+- Wallet: Phantom connection is client-side. The terminal reads balances through the gateway's allow-listed read-only Solana RPC adapter, using Helius if `HELIUS_API_KEY` is configured in this frontend project or public Solana RPC otherwise. Swap orders are assembled by Jupiter, signed inside Phantom and relayed to Jupiter only after the user approves.
+- The original `toplad-trading-agent` repository, its SSO settings and its Redis records are not modified. The Telegram/Redis feed is an optional legacy-backend connection and may remain unavailable while that backend is SSO-protected.
 - Preferences, watchlist and triggered alerts: saved locally with up to 20 rolling snapshots, previous-snapshot restore and JSON export/import.
 - Wallet value history and live swap confirmation history: browser-local only. They are separate from settings and do not imply cloud backup.
 
 ## No mock or paper data
 
-No mock-data module is loaded. The workspace contains no seeded balances, fake token rows, synthetic candle bars, simulated positions, paper fills or random chart values. Every market value and candle must come from a connected source. When data is missing, the terminal displays `N/A`, `Missing` or an explicit unavailable state. Cached scanner results are labelled and retain the provider timestamp.
+No mock-data module is loaded. The workspace contains no seeded balances, fake token rows, synthetic candle bars, simulated positions, paper fills or random chart values. Every market value and candle must come from a connected source. When data is missing, the terminal displays `N/A`, `Missing` or an explicit unavailable state. Cached scanner results are labelled and retain the provider timestamp. The workspace uses source-backed polling (major assets every 15–60 seconds, scanner every 30 seconds–2 minutes, wallet every 45 seconds and chart refresh while the Charts tab is open); it does not claim sub-second WebSocket streaming.
 
 ## Connected data sources
 
@@ -24,16 +25,16 @@ Core public or existing-backend sources:
 - CoinGecko: BTC, ETH and SOL market snapshot.
 - Kraken public spot API: BTC, ETH and SOL historical OHLC.
 - RugCheck: token risk reports, authority flags, holder and insider indicators.
-- Existing backend Solana RPC: read-only balance, SPL token account, Token-2022 account and mint-supply requests; uses Helius when configured and a public Solana RPC fallback otherwise.
-- Existing Telegram/Redis group feed: recent authorised group messages and extracted token addresses, loaded on demand when the backend bot/storage are configured.
-- Jupiter Swap API V2: manual order quotes and transaction execution after explicit Phantom signing. A private Jupiter API key is required.
+- Solana RPC: read-only native balance, SPL and Token-2022 token accounts, and mint-supply requests. Uses Helius when its key is set in this frontend project, otherwise public Solana RPC.
+- Telegram/Redis group feed: optional authorised group messages and extracted token addresses, loaded on demand via the legacy backend only. Its default deployment is SSO-protected, so the feed may be unavailable until an owner-approved access path is configured. Core market and wallet data do not depend on it.
+- Jupiter Swap API V2: manual order quotes and transaction execution after explicit Phantom signing. Keyless access is available at low rate limits; a private API key raises throughput.
 
 Optional on-demand enrichment (server-side keys):
 
 - Solana Tracker: token detail and lifecycle/risk fields (`SOLANA_TRACKER_KEY`).
 - Birdeye: token overview and security checklist (`BIRDEYE_API_KEY`; `BIRDEYE_KEY` is accepted as a legacy alias).
-- Cookin: Pump.fun new/pumps/graduated/agents lists and per-mint holder, bundle, cohort, KOL and signal snapshot (`COOKIN_API_KEY`). Calls are user-triggered only; the free tier has a low request limit.
-- Pump.fun Developer API: read-only public user/profile and social information (`PUMP_API_KEY`). This is not the Pump.fun bonding-curve pricing feed.
+- Cookin: Pump.fun new/pumps/graduated/survivors lists and per-mint holder, bundle, cohort, KOL and signal snapshot (`COOKIN_API_KEY`). Calls are user-triggered only; the free tier has a low request limit.
+- Pump.fun Developer API: read-only public user/profile and social information (`PUMP_API_KEY`). It is not the Pump.fun bonding-curve pricing feed. Pump.fun data is displayed within the TopLad application only; it is not exported as a third-party data feed or used to identify people behind wallet addresses. An approved Developer API key is required.
 
 Additional source documentation is linked in Settings, but the following sources remain disabled until a tested integration and cost/credential decision exist:
 
@@ -54,14 +55,15 @@ Set private variables in the **TopLad frontend Vercel project**, never in browse
 
 | Variable | Purpose |
 |---|---|
-| `TOPLAD_BACKEND_URL` | Optional override of the stable backend URL. Default is the current `toplad-trading-agent-964p` deployment. |
-| `JUPITER_API_KEY` | Required for Jupiter Swap API V2 `/order` and `/execute`. Without it the trade quote button is disabled and the gateway returns an explicit missing-key response. |
+| `TOPLAD_BACKEND_URL` | Optional override used only for the Telegram/Redis group-feed integration. Core market and wallet data are fetched directly by the gateway. |
+| `JUPITER_API_KEY` | Optional key for higher Jupiter Swap API V2 throughput. Keyless manual `/order` and `/execute` requests are available at low rate limits; no key is exposed to the browser. |
+| `HELIUS_API_KEY` | Optional private RPC provider key. Without it the gateway uses the public Solana RPC for read-only wallet requests. |
 | `SOLANA_TRACKER_KEY` | Optional on-demand Solana Tracker token enrichment. |
 | `BIRDEYE_API_KEY` | Optional on-demand Birdeye overview/security data. |
 | `COOKIN_API_KEY` | Optional on-demand Cookin data. |
 | `PUMP_API_KEY` | Optional on-demand Pump.fun Developer API profile data. |
 
-No provider secrets are embedded in the app. The frontend Vercel project was found to have no environment variables configured at the time this branch was assembled. The previous backend's Jupiter key variable was present but empty; it could not be reused.
+No provider secrets are embedded in the app. The frontend Vercel project was found to have no environment variables configured at the time this branch was assembled. Optional provider enrichment therefore reports “Missing key” until you add your own keys privately in Vercel. The Jupiter trade path remains usable on Jupiter’s keyless low-rate tier.
 
 ## User-controlled trading safeguards
 
@@ -80,4 +82,4 @@ Settings, theme, sounds, refresh controls, watchlist and alert history are saved
 
 ## Local development
 
-The terminal is static HTML/CSS/JS with a Vercel API route. Use Vercel's local development tooling to run both. The `/api/gateway` route only calls fixed, allow-listed upstream services and validates its request parameters; it is not an unrestricted URL proxy.
+The terminal is static HTML/CSS/JS with a Vercel API route. Use Vercel's local development tooling to run both. The `/api/gateway` route only calls fixed, allow-listed upstream services and validates its request parameters; it is not an unrestricted URL proxy. The protected legacy backend is used only for the optional Telegram/Redis route.
