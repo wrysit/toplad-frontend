@@ -1,81 +1,89 @@
-/* TopLad intro — lightweight procedural WebGL galaxy, no video assets */
+/* TopLad cinematic galaxy intro — GPU particle formation */
 (() => {
-  const root = document.getElementById('toplad-intro');
-  const canvas = document.getElementById('toplad-intro-canvas');
-  if (!root || !canvas) return;
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = canvas.getContext('webgl', { alpha:false, antialias:true, powerPreference:'low-power' });
-  let raf = 0, start = 0, program = null, buffer = null;
-  const destination = root.dataset.destination || 'https://toplad-next.vercel.app';
-  let leaving = false;
-  const finish = () => {
-    if (leaving) return;
-    leaving = true;
-    cancelAnimationFrame(raf);
-    root.classList.add('is-leaving');
-    window.setTimeout(() => { window.location.replace(destination); }, 950);
-  };
-  root.querySelector('[data-intro-skip]')?.addEventListener('click', (event) => { event.preventDefault(); finish(); });
-  if (reduced) { window.setTimeout(finish, 1200); return; }
-  if (!gl) { window.setTimeout(finish, 7600); return; }
+  const root=document.getElementById('toplad-intro');
+  const canvas=document.getElementById('toplad-intro-canvas');
+  if(!root||!canvas)return;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
+  let raf=0,start=0,leaving=false;
+  const destination=root.dataset.destination||'https://toplad-next.vercel.app';
+  const finish=()=>{if(leaving)return;leaving=true;cancelAnimationFrame(raf);root.classList.add('is-leaving');window.setTimeout(()=>window.location.replace(destination),1050);};
+  root.querySelector('[data-intro-skip]')?.addEventListener('click',e=>{e.preventDefault();finish();});
+  if(reduced){root.classList.add('is-reduced');window.setTimeout(finish,2600);return;}
+  if(!gl){window.setTimeout(finish,9800);return;}
 
-  const vertex = `
+  const vertex=`
     attribute float aIndex;
     uniform float uTime;
-    uniform float uMorph;
+    uniform float uProgress;
     uniform vec2 uResolution;
     varying float vAlpha;
-    varying float vSize;
+    varying float vTemp;
+    varying float vGlow;
     float hash(float n){return fract(sin(n)*43758.5453123);}
     void main(){
       float id=aIndex;
-      float r1=hash(id*12.9898), r2=hash(id*78.233), r3=hash(id*39.425);
-      float arm=floor(r1*5.0);
-      float radius=pow(r2,0.62)*0.92;
-      float angle=radius*15.5+arm*1.256637+r3*0.58;
+      float a=hash(id*12.9898), b=hash(id*78.233), c=hash(id*39.425), d=hash(id*17.173);
+      float arm=floor(a*4.0);
+      float radius=pow(b,0.72)*1.02;
+      float twist=radius*9.1;
+      float angle=twist+arm*1.5707963+(c-.5)*.46+(d-.5)*.13;
+      float clump=sin(radius*33.0+arm*5.0+c*6.283)*.5+.5;
+      float spread=mix(.014,.065,c);
       vec2 galaxy=vec2(cos(angle),sin(angle))*radius;
-      galaxy.x*=1.28;
-      galaxy += vec2((r3-.5)*.075,(r1-.5)*.075);
-      vec2 field=vec2((r1-.5)*3.5,(r2-.5)*2.25);
-      float morph=smoothstep(0.0,1.0,uMorph);
-      vec2 p=mix(field,galaxy,morph);
-      float rot=uTime*(0.045+radius*.055);
-      p=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*p;
-      float pulse=0.82+0.18*sin(uTime*1.4+r1*12.0);
-      p*=1.0+0.018*sin(uTime*.5);
+      galaxy+=vec2(cos(angle+1.5708),sin(angle+1.5708))*((c-.5)*spread);
+      galaxy+=vec2((d-.5)*.025,(a-.5)*.025);
+      float innerBias=pow(a,1.6);
+      vec2 core=vec2(cos(c*6.283)*(.025+innerBias*.13),sin(c*6.283)*(.025+innerBias*.13));
+      float form=smoothstep(0.0,1.0,uProgress);
+      float spin=(1.0-form)*uTime*2.1+uTime*(.12+radius*.09);
+      mat2 rotation=mat2(cos(spin),-sin(spin),sin(spin),cos(spin));
+      vec2 p=mix(core,galaxy,form);
+      p=rotation*p;
+      p*=1.0+.012*sin(uTime*.7);
       gl_Position=vec4(p.x*uResolution.y/uResolution.x,p.y,0.0,1.0);
-      gl_PointSize=(1.2+r3*2.5)*pulse*(1.0+uMorph*.75);
-      vAlpha=(0.3+r2*.82)*(0.34+0.66*morph);
-      vSize=gl_PointSize;
+      float brightStar=step(.91,d);
+      gl_PointSize=(1.15+c*2.5+brightStar*(2.2+d*1.6))*(.78+.22*sin(uTime*1.5+a*18.0));
+      vAlpha=(.42+b*.58)*(.7+.3*clump);
+      vTemp=hash(id*4.71);
+      vGlow=brightStar;
     }`;
-  const fragment = `
+  const fragment=`
     precision mediump float;
     varying float vAlpha;
-    varying float vSize;
+    varying float vTemp;
+    varying float vGlow;
     void main(){
       vec2 q=gl_PointCoord-.5;
-      float d=length(q);
-      float core=1.0-smoothstep(.02,.5,d);
-      float halo=exp(-d*10.0)*.62;
-      vec3 c=mix(vec3(.42,.66,1.0),vec3(.94,.97,1.0),core);
-      gl_FragColor=vec4(c,(core*.82+halo)*vAlpha);
+      float dist=length(q);
+      float core=1.0-smoothstep(.025,.23,dist);
+      float halo=exp(-dist*7.0)*.8;
+      float bloom=exp(-dist*3.0)*.32;
+      vec3 blue=vec3(.55,.76,1.0);
+      vec3 white=vec3(1.0,.97,.91);
+      vec3 amber=vec3(1.0,.66,.42);
+      vec3 star=mix(blue,white,smoothstep(.18,.82,vTemp));
+      star=mix(star,amber,smoothstep(.91,.99,vTemp)*.72);
+      star=mix(star,vec3(1.0),core*.75);
+      float intensity=(core*1.15+halo*.9+bloom*.35)*(vAlpha+.2+vGlow*.22);
+      gl_FragColor=vec4(star,intensity);
     }`;
-  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null;}return s;};
-  const vs=compile(gl.VERTEX_SHADER,vertex), fs=compile(gl.FRAGMENT_SHADER,fragment);
-  if(!vs||!fs){window.setTimeout(finish,7600);return;}
-  program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){window.setTimeout(finish,7600);return;}
+  const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(sh));return null;}return sh;};
+  const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);
+  if(!vs||!fs){window.setTimeout(finish,9800);return;}
+  const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){window.setTimeout(finish,9800);return;}
   gl.useProgram(program);
-  const count=Math.min(11000,Math.max(3600,Math.floor((window.innerWidth*window.innerHeight)/130)));
-  const points=new Float32Array(count);for(let i=0;i<count;i++)points[i]=i+1;
-  buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
-  const loc=gl.getAttribLocation(program,'aIndex');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,1,gl.FLOAT,false,0,0);
-  const timeLoc=gl.getUniformLocation(program,'uTime'), morphLoc=gl.getUniformLocation(program,'uMorph'), resLoc=gl.getUniformLocation(program,'uResolution');
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(.008,.012,.025,1);
+  const count=Math.min(24000,Math.max(11000,Math.floor(window.innerWidth*window.innerHeight/24)));
+  const points=new Float32Array(count);for(let n=0;n<count;n++)points[n]=n+1;
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
+  const attr=gl.getAttribLocation(program,'aIndex');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,1,gl.FLOAT,false,0,0);
+  const timeLoc=gl.getUniformLocation(program,'uTime'),progressLoc=gl.getUniformLocation(program,'uProgress'),resLoc=gl.getUniformLocation(program,'uResolution');
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(.003,.006,.014,1);
   let w=0,h=0,dpr=1;
   const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,1.6);w=Math.floor(window.innerWidth*dpr);h=Math.floor(window.innerHeight*dpr);canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);gl.uniform2f(resLoc,w,h);};
   resize();window.addEventListener('resize',resize,{passive:true});
-  const draw=(now)=>{if(!start)start=now;const t=(now-start)/1000;const morph=Math.min(1,Math.max(0,(t-1.1)/3.6));gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(timeLoc,t);gl.uniform1f(morphLoc,morph);gl.drawArrays(gl.POINTS,0,count);if(t<8.3)raf=requestAnimationFrame(draw);else finish();};
+  const draw=now=>{if(!start)start=now;const t=(now-start)/1000;const progress=Math.min(1,Math.max(0,(t-1.25)/4.2));gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(timeLoc,t);gl.uniform1f(progressLoc,progress);gl.drawArrays(gl.POINTS,0,count);if(t<10.2)raf=requestAnimationFrame(draw);else finish();};
   raf=requestAnimationFrame(draw);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!root.classList.contains('is-leaving'))raf=requestAnimationFrame(draw);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!leaving)raf=requestAnimationFrame(draw);});
 })();
