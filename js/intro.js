@@ -5,12 +5,12 @@
   if(!root||!canvas)return;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
-  let raf=0,start=0,leaving=false;
+  let raf=0,start=0,leaving=false,revealed=false;
   const destination=root.dataset.destination||'https://toplad-next.vercel.app';
   const finish=()=>{if(leaving)return;leaving=true;cancelAnimationFrame(raf);root.classList.add('is-leaving');window.setTimeout(()=>window.location.replace(destination),1050);};
-  root.querySelector('[data-intro-skip]')?.addEventListener('click',e=>{e.preventDefault();finish();});
-  if(reduced){root.classList.add('is-reduced');window.setTimeout(finish,2600);return;}
-  if(!gl){window.setTimeout(finish,9800);return;}
+  const reveal=()=>{if(revealed)return;revealed=true;root.classList.add('is-revealed');window.setTimeout(finish,3600);};
+  if(reduced){root.classList.add('is-reduced');window.setTimeout(reveal,1200);return;}
+  if(!gl){window.setTimeout(reveal,10500);return;}
 
   const vertex=`
     attribute float aIndex;
@@ -42,8 +42,8 @@
       p=rotation*p;
       p*=1.0+.012*sin(uTime*.7);
       gl_Position=vec4(p.x*uResolution.y/uResolution.x,p.y,0.0,1.0);
-      float brightStar=step(.91,d);
-      gl_PointSize=(1.15+c*2.5+brightStar*(2.2+d*1.6))*(.78+.22*sin(uTime*1.5+a*18.0));
+      float brightStar=step(.84,d);
+      gl_PointSize=(1.8+c*3.2+brightStar*(3.2+d*2.8))*(.82+.18*sin(uTime*1.5+a*18.0));
       vAlpha=(.42+b*.58)*(.7+.3*clump);
       vTemp=hash(id*4.71);
       vGlow=brightStar;
@@ -65,16 +65,16 @@
       vec3 star=mix(blue,white,smoothstep(.18,.82,vTemp));
       star=mix(star,amber,smoothstep(.91,.99,vTemp)*.72);
       star=mix(star,vec3(1.0),core*.75);
-      float intensity=(core*1.15+halo*.9+bloom*.35)*(vAlpha+.2+vGlow*.22);
+      float intensity=(core*1.85+halo*1.45+bloom*.8)*(vAlpha+.48+vGlow*.55);
       gl_FragColor=vec4(star,intensity);
     }`;
   const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(sh));return null;}return sh;};
   const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);
-  if(!vs||!fs){window.setTimeout(finish,9800);return;}
+  if(!vs||!fs){window.setTimeout(reveal,10500);return;}
   const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){window.setTimeout(finish,9800);return;}
   gl.useProgram(program);
-  const count=Math.min(24000,Math.max(11000,Math.floor(window.innerWidth*window.innerHeight/24)));
+  const count=Math.min(240000,Math.max(110000,Math.floor(window.innerWidth*window.innerHeight/2.4)));
   const points=new Float32Array(count);for(let n=0;n<count;n++)points[n]=n+1;
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
   const attr=gl.getAttribLocation(program,'aIndex');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,1,gl.FLOAT,false,0,0);
@@ -83,7 +83,7 @@
   let w=0,h=0,dpr=1;
   const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,1.6);w=Math.floor(window.innerWidth*dpr);h=Math.floor(window.innerHeight*dpr);canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);gl.uniform2f(resLoc,w,h);};
   resize();window.addEventListener('resize',resize,{passive:true});
-  const draw=now=>{if(!start)start=now;const t=(now-start)/1000;const progress=Math.min(1,Math.max(0,(t-1.25)/4.2));gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(timeLoc,t);gl.uniform1f(progressLoc,progress);gl.drawArrays(gl.POINTS,0,count);if(t<10.2)raf=requestAnimationFrame(draw);else finish();};
+  const draw=now=>{if(!start)start=now;const t=(now-start)/1000;const progress=Math.min(1,Math.max(0,(t-1.25)/4.2));gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(timeLoc,t);gl.uniform1f(progressLoc,progress);gl.drawArrays(gl.POINTS,0,count);if(t<10.2)raf=requestAnimationFrame(draw);else reveal();};
   raf=requestAnimationFrame(draw);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!leaving)raf=requestAnimationFrame(draw);});
 })();
