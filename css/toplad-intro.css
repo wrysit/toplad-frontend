@@ -1,0 +1,14 @@
+/* TopLad cinematic intro */
+#toplad-intro{position:fixed;inset:0;z-index:9999;background:#020308;color:#f4f7ff;display:grid;place-items:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity 1.15s ease,visibility 1.15s ease;isolation:isolate}
+#toplad-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#toplad-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#toplad-intro:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 22%,rgba(0,0,0,.18) 62%,#020308 100%);z-index:1}
+.toplad-intro-copy{position:relative;z-index:2;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:15px;transform:translateY(2vh)}
+.toplad-intro-mark{font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.58em;padding-left:.58em;color:rgba(232,241,255,.0);opacity:0;transform:translateY(12px);animation:tl-mark-in 1.3s .55s forwards}
+.toplad-intro-rule{height:1px;width:0;background:linear-gradient(90deg,transparent,rgba(139,190,255,.8),transparent);animation:tl-rule-in 1.1s 1.15s forwards}
+.toplad-intro-tagline{font:400 clamp(10px,1.5vw,13px)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.19em;text-transform:uppercase;color:rgba(223,232,248,0);animation:tl-tag-in 1s 5.1s forwards}
+.toplad-intro-skip{position:absolute;z-index:3;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));border:1px solid rgba(190,210,245,.2);border-radius:99px;background:rgba(9,14,25,.35);color:rgba(220,230,248,.58);padding:9px 15px;font:10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+@keyframes tl-mark-in{to{opacity:1;transform:translateY(0);color:rgba(239,245,255,.92)}}
+@keyframes tl-rule-in{to{width:min(210px,48vw)}}
+@keyframes tl-tag-in{to{color:rgba(223,232,248,.72)}}
+@media(prefers-reduced-motion:reduce){.toplad-intro-mark,.toplad-intro-rule,.toplad-intro-tagline{animation:none;opacity:1;transform:none;color:rgba(239,245,255,.85)}.toplad-intro-rule{width:180px}}
