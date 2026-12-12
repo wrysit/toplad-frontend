@@ -1123,11 +1123,16 @@
   }
 
   function bindEvents() {
-    $("primary-nav").addEventListener("click", event => {
-      const btn = event.target.closest("[data-page]");
-      if (btn) setPage(btn.dataset.page);
+    // Delegate navigation from the document so the same route controls work
+    // in the desktop sidebar, compact mobile dock, and any responsive clones.
+    document.addEventListener("click", event => {
+      const btn = event.target.closest("[data-page], [data-go-page]");
+      if (!btn) return;
+      const page = btn.dataset.page || btn.dataset.goPage;
+      if (!page) return;
+      event.preventDefault();
+      setPage(page);
     });
-    document.querySelectorAll("[data-go-page]").forEach(btn => btn.addEventListener("click", () => setPage(btn.dataset.goPage)));
     document.querySelectorAll(".mobile-brand").forEach(btn => btn.addEventListener("click", () => setPage("overview")));
     $("refresh-all").addEventListener("click", refreshAll);
     $("overview-refresh").addEventListener("click", () => { loadSnapshot(); loadScanner(); });
