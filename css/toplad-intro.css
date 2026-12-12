@@ -1,25 +1,16 @@
-/* TopLad Astra-inspired cinematic intro */
+/* TopLad final cinematic galaxy intro */
 #toplad-intro{position:fixed;inset:0;z-index:9999;background:#01030a;color:#f4f7ff;display:grid;place-items:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity 1.05s ease,visibility 1.05s ease;isolation:isolate}
 #toplad-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #toplad-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#toplad-intro:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,246,232,.2) 0%,rgba(177,210,255,.16) 2.5%,rgba(76,115,170,.13) 10%,transparent 39%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.24) 82%,#01030a 100%)}
-#toplad-intro:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.12) 100%);z-index:1}
-.toplad-intro-copy{position:relative;z-index:2;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:13px;transform:translateY(1vh);width:min(90vw,520px)}
-.toplad-intro-brand{display:flex;align-items:center;justify-content:center;gap:9px;opacity:0;transform:translateY(14px);animation:tl-brand-in 1.2s 5.0s forwards}
-.toplad-intro-bolt{font:900 clamp(38px,9vw,56px)/.9 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a45bff;text-shadow:0 0 18px rgba(164,91,255,.58);transform:skew(-8deg)}
-.toplad-intro-wordmark{font:800 clamp(27px,7vw,42px)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.045em;color:#f4f7ff}
-.toplad-intro-mark{font:700 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.58em;padding-left:.58em;color:rgba(239,245,255,0);opacity:0;transform:translateY(9px);animation:tl-small-in 1s 5.8s forwards}
-.toplad-intro-rule{height:1px;width:0;background:linear-gradient(90deg,transparent,rgba(190,210,255,.9),transparent);animation:tl-rule-in 1.1s 6.05s forwards}
-.toplad-intro-tagline{font:500 clamp(9px,2.2vw,12px)/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(223,232,248,0);animation:tl-tag-in 1s 6.35s forwards}
-.toplad-intro-credit{margin-top:8px;font:500 9px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase;color:rgba(211,222,243,0);animation:tl-tag-in 1s 6.8s forwards}
-.toplad-intro-credit strong{font-weight:700;color:rgba(236,241,255,.9)}
-.toplad-intro-skip{position:absolute;z-index:3;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));border:1px solid rgba(190,210,245,.24);border-radius:99px;background:rgba(9,14,25,.4);color:rgba(220,230,248,.7);padding:10px 16px;font:600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.toplad-intro-enter{margin-top:12px;padding:12px 18px;border:1px solid rgba(160,190,235,.3);border-radius:999px;color:rgba(226,237,255,.9);text-decoration:none;font:600 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.18em;opacity:0;animation:tl-tag-in 1s 7.1s forwards;transition:background .2s,border-color .2s}
-.toplad-intro-enter span{padding-left:8px}
-.toplad-intro-noscript{position:absolute;z-index:4;bottom:24px;color:#eaf2ff}
-@keyframes tl-brand-in{to{opacity:1;transform:translateY(0)}}
-@keyframes tl-small-in{to{opacity:1;transform:translateY(0);color:rgba(239,245,255,.72)}}
-@keyframes tl-rule-in{to{width:min(230px,52vw)}}
-@keyframes tl-tag-in{to{color:rgba(223,232,248,.76);opacity:1}}
-@media(max-height:700px){.toplad-intro-copy{transform:scale(.86)}}
-@media(prefers-reduced-motion:reduce){.toplad-intro-brand,.toplad-intro-mark,.toplad-intro-rule,.toplad-intro-tagline,.toplad-intro-credit,.toplad-intro-enter{animation:none;opacity:1;transform:none;color:rgba(239,245,255,.85)}.toplad-intro-rule{width:180px}}
+#toplad-intro:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,250,238,.42) 0%,rgba(198,224,255,.26) 3%,rgba(112,158,225,.2) 12%,transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(0,0,0,.18) 80%,#01030a 100%)}
+#toplad-intro:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.08) 100%);z-index:1}
+.toplad-intro-copy{position:relative;z-index:2;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transform:translateY(1vh);width:min(90vw,520px);opacity:0;visibility:hidden;transition:opacity 1.35s ease,visibility 1.35s ease}
+#toplad-intro.is-revealed .toplad-intro-copy{opacity:1;visibility:visible}
+.toplad-intro-brand{display:flex;align-items:center;justify-content:center;gap:10px}
+.toplad-intro-bolt{font:900 clamp(44px,11vw,66px)/.9 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ad68ff;text-shadow:0 0 22px rgba(164,91,255,.85),0 0 48px rgba(164,91,255,.42);transform:skew(-8deg)}
+.toplad-intro-wordmark{font:850 clamp(34px,8vw,48px)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.045em;color:#fff;text-shadow:0 0 22px rgba(220,235,255,.32)}
+.toplad-intro-rule{height:1px;width:min(260px,58vw);background:linear-gradient(90deg,transparent,rgba(220,235,255,.85),transparent);margin:4px 0}
+.toplad-intro-credit{font:600 clamp(11px,2.8vw,14px)/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(236,243,255,.92);text-shadow:0 0 16px rgba(195,220,255,.4)}
+.toplad-intro-credit strong{font-weight:800;color:#fff}
+@media(max-height:700px){.toplad-intro-copy{transform:scale(.88)}}
+@media(prefers-reduced-motion:reduce){.toplad-intro-copy{transition:opacity .4s ease,visibility .4s ease}}
