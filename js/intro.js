@@ -40,7 +40,7 @@
   const unlockIntroAudio=()=>{playIntroCharm();document.removeEventListener('pointerdown',unlockIntroAudio,true);document.removeEventListener('keydown',unlockIntroAudio,true)};
   document.addEventListener('pointerdown',unlockIntroAudio,true);
   document.addEventListener('keydown',unlockIntroAudio,true);
-  const destination=root.dataset.destination||'https://toplad-next.vercel.app';
+  const destination=root.dataset.destination||'/terminal/';
   const finish=()=>{if(leaving)return;leaving=true;cancelAnimationFrame(raf);root.classList.add('is-leaving');window.setTimeout(()=>window.location.replace(destination),1050);};
   const reveal=()=>{if(revealed)return;revealed=true;root.classList.add('is-revealed');window.setTimeout(finish,3600);};
   if(reduced){root.classList.add('is-reduced');window.setTimeout(reveal,1200);return;}
