@@ -2,7 +2,7 @@
 #toplad-intro{position:fixed;inset:0;z-index:9999;background:#01030a;color:#f4f7ff;display:grid;place-items:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity 1.05s ease,visibility 1.05s ease;isolation:isolate}
 #toplad-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #toplad-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#toplad-intro:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,246,226,.11) 0%,rgba(160,195,235,.09) 5%,rgba(55,88,135,.08) 18%,transparent 48%),radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(0,0,0,.32) 80%,#01030a 100%)}
+#toplad-intro:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(225,238,255,.10) 0%,rgba(110,155,220,.07) 8%,rgba(42,72,120,.045) 22%,transparent 48%),radial-gradient(ellipse at 50% 50%,transparent 46%,rgba(0,0,0,.22) 76%,#01030a 100%)}
 #toplad-intro:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.08) 100%);z-index:1}
 .toplad-intro-copy{position:relative;z-index:2;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transform:translateY(1vh);width:min(90vw,520px);opacity:0;visibility:hidden;transition:opacity 1.35s ease,visibility 1.35s ease}
 #toplad-intro.is-revealed .toplad-intro-copy{opacity:1;visibility:visible}
