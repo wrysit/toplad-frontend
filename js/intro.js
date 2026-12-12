@@ -42,8 +42,8 @@
       p=rotation*p;
       p*=1.0+.012*sin(uTime*.7);
       gl_Position=vec4(p.x*uResolution.y/uResolution.x,p.y,0.0,1.0);
-      float brightStar=step(.91,d);
-      gl_PointSize=(1.15+c*2.5+brightStar*(2.2+d*1.6))*(.78+.22*sin(uTime*1.5+a*18.0));
+      float brightStar=step(.84,d);
+      gl_PointSize=(1.8+c*3.2+brightStar*(3.2+d*2.8))*(.82+.18*sin(uTime*1.5+a*18.0));
       vAlpha=(.42+b*.58)*(.7+.3*clump);
       vTemp=hash(id*4.71);
       vGlow=brightStar;
@@ -65,7 +65,7 @@
       vec3 star=mix(blue,white,smoothstep(.18,.82,vTemp));
       star=mix(star,amber,smoothstep(.91,.99,vTemp)*.72);
       star=mix(star,vec3(1.0),core*.75);
-      float intensity=(core*1.15+halo*.9+bloom*.35)*(vAlpha+.2+vGlow*.22);
+      float intensity=(core*1.85+halo*1.45+bloom*.8)*(vAlpha+.48+vGlow*.55);
       gl_FragColor=vec4(star,intensity);
     }`;
   const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(sh));return null;}return sh;};
