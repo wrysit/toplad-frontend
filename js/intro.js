@@ -6,7 +6,7 @@
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl', { alpha:false, antialias:true, powerPreference:'low-power' });
   let raf = 0, start = 0, program = null, buffer = null;
-  const destination = root.dataset.destination || 'https://toplad-trading-agent-964p.vercel.app/memecoins.html';
+  const destination = root.dataset.destination || 'https://toplad-next.vercel.app';
   let leaving = false;
   const finish = () => {
     if (leaving) return;
@@ -44,8 +44,8 @@
       float pulse=0.82+0.18*sin(uTime*1.4+r1*12.0);
       p*=1.0+0.018*sin(uTime*.5);
       gl_Position=vec4(p.x*uResolution.y/uResolution.x,p.y,0.0,1.0);
-      gl_PointSize=(1.0+r3*2.1)*pulse*(1.0+uMorph*.65);
-      vAlpha=(0.22+r2*.72)*(0.3+0.7*morph);
+      gl_PointSize=(1.2+r3*2.5)*pulse*(1.0+uMorph*.75);
+      vAlpha=(0.3+r2*.82)*(0.34+0.66*morph);
       vSize=gl_PointSize;
     }`;
   const fragment = `
@@ -56,9 +56,9 @@
       vec2 q=gl_PointCoord-.5;
       float d=length(q);
       float core=1.0-smoothstep(.02,.5,d);
-      float halo=exp(-d*11.0)*.42;
-      vec3 c=mix(vec3(.35,.57,.95),vec3(.82,.9,1.0),core);
-      gl_FragColor=vec4(c,(core*.68+halo)*vAlpha);
+      float halo=exp(-d*10.0)*.62;
+      vec3 c=mix(vec3(.42,.66,1.0),vec3(.94,.97,1.0),core);
+      gl_FragColor=vec4(c,(core*.82+halo)*vAlpha);
     }`;
   const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null;}return s;};
   const vs=compile(gl.VERTEX_SHADER,vertex), fs=compile(gl.FRAGMENT_SHADER,fragment);
@@ -66,7 +66,7 @@
   program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){window.setTimeout(finish,7600);return;}
   gl.useProgram(program);
-  const count=Math.min(7200,Math.max(2600,Math.floor((window.innerWidth*window.innerHeight)/190)));
+  const count=Math.min(11000,Math.max(3600,Math.floor((window.innerWidth*window.innerHeight)/130)));
   const points=new Float32Array(count);for(let i=0;i<count;i++)points[i]=i+1;
   buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(program,'aIndex');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,1,gl.FLOAT,false,0,0);
