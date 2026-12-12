@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080711">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TopLad">
+  <meta name="description" content="TopLad live Solana trading intelligence terminal.">
+  <title>TopLad — Trading Intelligence</title>
+  <link rel="stylesheet" href="/terminal/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/terminal/" aria-label="TopLad home">
+        <span class="brand-mark">ϟ</span>
+        <span class="brand-word">TOPLAD<span class="brand-sub">TRADING INTELLIGENCE</span></span>
+      </a>
+      <div class="sidebar-rule"></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">⌂</span><span>Overview</span><kbd>1</kbd></button>
+        <button class="nav-item" type="button" data-page="scanner"><span class="nav-icon">⌕</span><span>Scanner</span><kbd>2</kbd></button>
+        <button class="nav-item" type="button" data-page="charts"><span class="nav-icon">⌁</span><span>Charts</span><kbd>3</kbd></button>
+        <button class="nav-item" type="button" data-page="portfolio"><span class="nav-icon">◈</span><span>Portfolio</span><kbd>4</kbd></button>
+        <button class="nav-item" type="button" data-page="trade"><span class="nav-icon">⇄</span><span>Trade</span><kbd>5</kbd></button>
+        <button class="nav-item" type="button" data-page="intelligence"><span class="nav-icon">✳</span><span>Intelligence</span><kbd>6</kbd></button>
+        <button class="nav-item" type="button" data-page="alerts"><span class="nav-icon">◉</span><span>Alerts</span><span class="nav-count" id="nav-alert-count" hidden>0</span><kbd>7</kbd></button>
+        <button class="nav-item" type="button" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span><kbd>8</kbd></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <div class="system-card-head"><span class="pulse-dot"></span><span>DATA FABRIC</span><span class="system-live" id="system-live-label">CONNECTING</span></div>
+          <div class="system-bar"><i id="system-bar-fill"></i></div>
+          <div class="system-card-foot"><span id="system-source-count">0 sources active</span><span id="system-clock">--:--:--</span></div>
+        </div>
+        <div class="sidebar-footer"><span>TOPLAD CORE</span><span>V1.0 · SOLANA</span></div>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-brand" type="button" data-page="overview"><span class="brand-mark">ϟ</span><b>TOPLAD</b></button>
+          <div class="crumb"><span class="crumb-parent">WORKSPACE</span><span class="crumb-slash">/</span><strong id="page-title">Overview</strong></div>
+          <span class="topbar-live"><i class="pulse-dot"></i> LIVE DATA</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="wallet-pill" id="wallet-pill"><i class="wallet-dot"></i> WALLET DISCONNECTED</span>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sounds" title="Toggle sounds"><span id="sound-icon">♫</span></button>
+          <button class="icon-button" id="refresh-all" type="button" aria-label="Refresh live data" title="Refresh live data">⟳</button>
+          <span class="topbar-avatar">A</span>
+        </div>
+      </header>
+
+      <main class="page-content" id="page-content">
+        <section class="page active" id="page-overview" data-page-panel="overview">
+          <div class="page-heading hero-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> MARKET OPERATIONS <span class="eyebrow-date" id="overview-date"></span></div><h1>Trading <span class="gradient-text">overview</span></h1><p class="page-subtitle">A live view of the Solana market. Every metric below is sourced or explicitly marked unavailable.</p></div>
+            <div class="heading-actions"><span class="data-stamp" id="snapshot-stamp">Waiting for feed…</span><button class="button button-secondary" id="overview-refresh" type="button">↻ <span>Refresh</span></button></div>
+          </div>
+          <div class="market-strip" id="major-assets">
+            <article class="market-card loading-card"><span class="skeleton-line"></span><span class="skeleton-number"></span><span class="skeleton-line short"></span></article>
+            <article class="market-card loading-card"><span class="skeleton-line"></span><span class="skeleton-number"></span><span class="skeleton-line short"></span></article>
+            <article class="market-card loading-card"><span class="skeleton-line"></span><span class="skeleton-number"></span><span class="skeleton-line short"></span></article>
+          </div>
+          <div class="overview-grid">
+            <section class="panel panel-wide">
+              <div class="panel-head"><div><div class="panel-kicker">LIVE DISCOVERY</div><h2>New market activity</h2></div><button class="text-button" type="button" data-go-page="scanner">Open scanner ↗</button></div>
+              <div id="overview-discovery" class="discovery-list"><div class="empty-state">Waiting for the live scanner…</div></div>
+            </section>
+            <section class="panel panel-side">
+              <div class="panel-head"><div><div class="panel-kicker">CONNECTIVITY</div><h2>Source health</h2></div><span class="tiny-status" id="source-health-label">Checking</span></div>
+              <div id="overview-source-health" class="source-health-list"><div class="empty-state compact">Checking sources…</div></div>
+              <button class="panel-link" type="button" data-go-page="settings">Manage data connections <span>→</span></button>
+            </section>
+            <section class="panel panel-wide pulse-panel">
+              <div class="panel-head"><div><div class="panel-kicker">MARKET CONTEXT</div><h2>Major asset momentum</h2></div><span class="source-caption">CoinGecko snapshot · real values only</span></div>
+              <div id="momentum-bars" class="momentum-bars"><div class="empty-state compact">Waiting for BTC / ETH / SOL data…</div></div>
+            </section>
+            <section class="panel panel-side attention-panel">
+              <div class="panel-head"><div><div class="panel-kicker">ATTENTION</div><h2>System notices</h2></div><span class="attention-ring">!</span></div>
+              <div id="overview-notices" class="notice-list"><div class="notice-row"><span class="notice-dot neutral"></span><span>Connecting to live feeds. Missing sources will be labelled.</span></div></div>
+              <button class="panel-link" type="button" data-go-page="alerts">View alerts <span>→</span></button>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-scanner" data-page-panel="scanner">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> DISCOVERY ENGINE</div><h1>Token <span class="gradient-text">scanner</span></h1><p class="page-subtitle">New Solana pools, filtered with reported liquidity, volume, swap activity and token age.</p></div><div class="heading-actions"><span class="data-stamp" id="scanner-stamp">No scan yet</span><button class="button button-primary" id="scanner-refresh" type="button">⟳ Run live scan</button></div></div>
+          <div class="filter-rail">
+            <label class="search-field"><span>⌕</span><input id="scanner-search" type="search" placeholder="Search name, ticker or mint…" autocomplete="off"></label>
+            <label class="filter-field"><span>Min liquidity</span><select id="filter-liquidity"><option value="0">Any</option><option value="2500">$2.5K+</option><option value="10000">$10K+</option><option value="25000">$25K+</option><option value="50000">$50K+</option><option value="100000">$100K+</option></select></label>
+            <label class="filter-field"><span>Min 1h volume</span><select id="filter-volume"><option value="0">Any</option><option value="500">$500+</option><option value="2500">$2.5K+</option><option value="10000">$10K+</option><option value="25000">$25K+</option></select></label>
+            <label class="filter-field"><span>Min 24h volume</span><select id="filter-volume24"><option value="0">Any</option><option value="2500">$2.5K+</option><option value="10000">$10K+</option><option value="25000">$25K+</option><option value="100000">$100K+</option></select></label>
+            <label class="filter-field"><span>Min 1h swaps</span><select id="filter-swaps"><option value="0">Any</option><option value="5">5+</option><option value="20">20+</option><option value="50">50+</option><option value="100">100+</option></select></label>
+            <label class="filter-field"><span>Min buyers 1h</span><select id="filter-buyers"><option value="0">Any</option><option value="5">5+</option><option value="10">10+</option><option value="25">25+</option><option value="50">50+</option></select></label>
+            <label class="filter-field"><span>Max pool age</span><select id="filter-age"><option value="0">Any</option><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option><option value="2880">48 hours</option></select></label>
+            <label class="filter-field"><span>Min score</span><select id="filter-score"><option value="0">Any</option><option value="50">50+</option><option value="60">60+</option><option value="70">70+</option><option value="80">80+</option><option value="90">90+</option></select></label>
+            <button class="button button-ghost" id="scanner-reset-filters" type="button">Reset filters</button>
+          </div>
+          <div class="scanner-summary" id="scanner-summary"><span>Waiting for data</span><span>Missing values are not treated as zero.</span></div>
+          <section class="panel scanner-panel">
+            <div class="panel-head"><div><div class="panel-kicker">SOLANA NEW POOLS</div><h2>Discovery feed</h2></div><span class="source-caption" id="scanner-source">GeckoTerminal · DexScreener fallback</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>TOKEN</th><th>PRICE</th><th>MARKET CAP</th><th>LIQUIDITY</th><th>VOL 1H</th><th>VOL 24H</th><th>SWAPS 1H</th><th>BUYERS 1H</th><th>CHANGE 1H</th><th>CHANGE 24H</th><th>AGE</th><th>QUALITY</th><th>ACTIONS</th></tr></thead><tbody id="scanner-rows"><tr><td colspan="13" class="empty-cell">Waiting for live discovery data…</td></tr></tbody></table></div>
+            <div class="panel-foot"><span id="scanner-count">0 tokens</span><span>Provider figures are snapshots; they do not guarantee executable liquidity.</span></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-charts" data-page-panel="charts">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MARKET STRUCTURE</div><h1>Live <span class="gradient-text">charts</span></h1><p class="page-subtitle">Candlesticks use actual OHLCV observations. No synthetic bars or interpolated prices are drawn.</p></div><div class="heading-actions"><span class="data-stamp" id="chart-stamp">No chart loaded</span></div></div>
+          <section class="panel chart-panel">
+            <div class="chart-toolbar">
+              <div class="chart-market"><span class="chart-symbol-icon" id="chart-symbol-icon">◎</span><div><strong id="chart-market-name">SOL / USD</strong><small id="chart-market-source">Kraken public spot OHLC</small></div></div>
+              <div class="chart-controls">
+                <select id="chart-symbol" aria-label="Chart market"><option value="SOLUSDT">SOL / USD</option><option value="BTCUSDT">BTC / USD</option><option value="ETHUSDT">ETH / USD</option></select>
+                <select id="chart-timeframe" aria-label="Chart timeframe"><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select>
+                <button class="indicator-toggle active" id="chart-ema20" type="button" aria-pressed="true" title="Toggle EMA 20">EMA 20</button>
+                <button class="indicator-toggle active" id="chart-ema50" type="button" aria-pressed="true" title="Toggle EMA 50">EMA 50</button>
+                <button class="icon-button" id="chart-refresh" type="button" aria-label="Refresh chart" title="Refresh chart">⟳</button>
+              </div>
+            </div>
+            <div class="chart-metrics" id="chart-metrics"><div><small>LAST CLOSE</small><strong>N/A</strong></div><div><small>24H CHANGE</small><strong>N/A</strong></div><div><small>HIGH</small><strong>N/A</strong></div><div><small>LOW</small><strong>N/A</strong></div><div><small>VOLUME</small><strong>N/A</strong></div></div>
+            <div class="chart-stage" id="chart-stage"><div class="chart-empty"><span class="chart-empty-mark">⌁</span><strong>No candle data loaded</strong><span>Choose a market and load an upstream OHLCV feed.</span></div><svg id="price-chart" class="price-chart" viewBox="0 0 1000 420" preserveAspectRatio="none" role="img" aria-label="Live OHLCV candle chart" hidden></svg></div>
+            <div class="chart-legend"><span><i class="legend-up"></i> Up candle</span><span><i class="legend-down"></i> Down candle</span><span><i class="legend-ema20"></i> EMA 20</span><span><i class="legend-ema50"></i> EMA 50</span><span id="chart-candle-count">0 candles</span><span class="chart-legend-right">Derived from fetched closes · source timestamp above</span></div>
+          </section>
+          <section class="panel chart-token-panel"><div class="panel-head"><div><div class="panel-kicker">TOKEN CHART</div><h2>Chart a Solana pool</h2></div><span class="source-caption">GeckoTerminal · 1-minute OHLCV</span></div><div class="token-chart-input"><input id="chart-pool" type="text" placeholder="Paste token or pool mint address…" autocomplete="off"><button class="button button-secondary" id="chart-token-load" type="button">Load pool chart</button></div><p class="field-note" id="chart-token-note">Pool candles require a valid pool address. Token mint lookup is shown in Intelligence to find the best market pair.</p></section>
+        </section>
+
+        <section class="page" id="page-portfolio" data-page-panel="portfolio">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> WALLET INTELLIGENCE</div><h1>Live <span class="gradient-text">portfolio</span></h1><p class="page-subtitle">Balances are read directly from your connected Phantom wallet. Values are estimates from live token quotes.</p></div><div class="heading-actions"><span class="data-stamp" id="portfolio-stamp">Wallet not connected</span></div></div>
+          <section class="wallet-connect-card panel">
+            <div class="wallet-visual"><div class="wallet-orb">◈</div><div><div class="panel-kicker">PHANTOM WALLET</div><h2 id="portfolio-wallet-title">Connect your wallet</h2><p id="portfolio-wallet-copy">TopLad only reads public wallet balances here. Connecting does not sign or send a transaction.</p></div></div>
+            <div class="wallet-connect-actions"><span class="wallet-address" id="live-swap-wallet">Not connected</span><button class="button button-primary" id="live-swap-connect" type="button">Connect Phantom</button><button class="button button-secondary" id="live-swap-disconnect" type="button" hidden>Disconnect</button><button class="button button-ghost" id="wallet-refresh" type="button">Refresh assets</button></div>
+          </section>
+          <div class="portfolio-summary-grid" id="portfolio-summary"><div class="metric-card"><small>ESTIMATED WALLET VALUE</small><strong>N/A</strong><span>Connect Phantom to load</span></div><div class="metric-card"><small>NATIVE SOL BALANCE</small><strong>N/A</strong><span>Live RPC balance</span></div><div class="metric-card"><small>TOKEN ACCOUNTS</small><strong>N/A</strong><span>Wallet not connected</span></div></div>
+          <div class="portfolio-grid">
+            <section class="panel"><div class="panel-head"><div><div class="panel-kicker">WALLET VALUE</div><h2>Observed value history</h2></div><span class="source-caption">Only collected wallet snapshots</span></div><div id="portfolio-value-chart" class="wallet-value-chart"><div class="empty-state compact">Connect Phantom and collect real snapshots to build this chart. No history is fabricated.</div></div><div id="portfolio-value-footnote" class="wallet-history-hint">N/A · A chart appears after multiple complete, priced wallet snapshots.</div></section>
+            <section class="panel"><div class="panel-head"><div><div class="panel-kicker">ASSET BREAKDOWN</div><h2>All wallet holdings</h2></div><span class="source-caption">Solana RPC + batched DexScreener quotes</span></div><div id="portfolio-assets" class="wallet-holdings"><div class="empty-state">Connect Phantom to read your public token balances.</div></div></section>
+            <section class="panel"><div class="panel-head"><div><div class="panel-kicker">WALLET ACTIVITY</div><h2>Recent live swaps</h2></div><span class="source-caption">Local confirmation log</span></div><div id="live-swap-history" class="activity-list"><div class="empty-state compact">No swap confirmations stored in this browser.</div></div><div class="wallet-history-hint">Swap history is stored on this device only. On-chain signatures remain independently verifiable on Solscan.</div></section>
+          </div>
+        </section>
+
+        <section class="page" id="page-trade" data-page-panel="trade">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXECUTION TERMINAL</div><h1>Manual <span class="gradient-text">trading</span></h1><p class="page-subtitle">Jupiter quote → review → Phantom approval → execution. No auto-signing and no background orders.</p></div><div class="heading-actions"><span class="manual-only-badge"><i></i> MANUAL ONLY</span></div></div>
+          <div class="trade-layout">
+            <section class="panel trade-panel" id="toplad-live-swap">
+              <div class="panel-head"><div><div class="panel-kicker">JUPITER META-AGGREGATOR</div><h2>Swap on Solana</h2></div><span class="execution-status" id="trade-execution-status">AWAITING WALLET</span></div>
+              <div class="trade-warning"><span>!</span><p>Real mainnet transaction. Verify the mint, direction, input, expected output, fee and impact before approving in Phantom. Memecoins can be malicious or impossible to sell. TopLad cannot reverse a blockchain transaction.</p></div>
+              <div class="field-grid">
+                <label class="field"><span>Direction</span><select id="live-swap-direction"><option value="buy">Buy token with SOL</option><option value="sell">Sell token for SOL</option></select></label>
+                <label class="field field-full"><span>Solana token mint</span><input id="live-swap-mint" type="text" inputmode="text" autocomplete="off" placeholder="Paste the exact mint address"></label>
+                <label class="field field-full"><span id="trade-amount-label">Amount · SOL</span><input id="live-swap-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.1"></label>
+              </div>
+              <div class="trade-controls"><button class="button button-secondary" id="live-swap-quote-button" type="button" disabled>Checking Jupiter API…</button><button class="button button-primary" id="live-swap-sign" type="button" hidden>Review & sign in Phantom</button></div>
+              <pre id="live-swap-quote" class="quote-preview" hidden></pre>
+              <p id="live-swap-status" class="trade-status" aria-live="polite">Connect Phantom in Portfolio, enter a mint and request a fresh quote. No transaction is sent before Phantom approval.</p>
+              <div id="live-swap-result" class="trade-result" aria-live="polite"></div>
+              <div class="trade-footnotes"><span>Quote freshness: 25 sec</span><span>Minimum SOL reserve: 0.01</span><span>Max reported price impact: 3%</span></div>
+            </section>
+            <aside class="trade-side">
+              <section class="panel"><div class="panel-head"><div><div class="panel-kicker">PRE-TRADE CHECKS</div><h2>Execution guardrails</h2></div></div><div class="guardrail-list"><div><i class="guardrail-check"></i><span>Connected wallet required</span></div><div><i class="guardrail-check"></i><span>Wallet balance verified</span></div><div><i class="guardrail-check"></i><span>Fresh Jupiter order required</span></div><div><i class="guardrail-check"></i><span>Impact cap enforced</span></div><div><i class="guardrail-check"></i><span>Phantom approval required</span></div><div><i class="guardrail-check"></i><span>Execution receipt recorded locally</span></div></div></section>
+              <section class="panel trade-info-panel"><div class="panel-kicker">EXECUTION POLICY</div><h2>Approval and confirmation</h2><div class="guardrail-list"><div><i class="guardrail-check"></i><span>Wallet balances read by RPC only</span></div><div><i class="guardrail-check"></i><span>No seed phrase or private key leaves Phantom</span></div><div><i class="guardrail-check"></i><span>Signed transaction sent to Jupiter for landing</span></div><div><i class="guardrail-check"></i><span>Successful signature shown after confirmed execution</span></div></div><p class="field-note">Swap confirmations are available in Portfolio. An order is not marked successful until Jupiter returns an execution success response.</p></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-intelligence" data-page-panel="intelligence">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> TOKEN RESEARCH DOSSIER</div><h1>Market <span class="gradient-text">intelligence</span></h1><p class="page-subtitle">Cross-source token dossier. Every provider field is attributable; unavailable values remain N/A.</p></div><div class="heading-actions"><span class="source-caption">On-demand enrichment</span></div></div>
+          <section class="panel lookup-panel"><div class="panel-head"><div><div class="panel-kicker">TOKEN LOOKUP</div><h2>Research a Solana mint</h2></div><span class="source-caption">GeckoTerminal · DexScreener · RugCheck</span></div><form id="token-lookup-form" class="token-lookup-form"><input id="token-lookup-address" type="text" placeholder="Paste a Solana token mint address…" autocomplete="off" required><button class="button button-primary" type="submit">Build dossier ↗</button></form><p class="field-note" id="dossier-status">Search a token to load market metadata, pool details, RugCheck risk flags and optional provider enrichment.</p></section>
+          <div id="token-dossier" class="dossier-container"><div class="dossier-empty"><span>✳</span><h2>No token selected</h2><p>Choose a token in Scanner or paste a mint above. The dossier only shows fields returned by connected sources.</p></div></div>
+          <section class="panel pump-profile-panel"><div class="panel-head"><div><div class="panel-kicker">PUBLIC CREATOR INTELLIGENCE</div><h2>Pump.fun profile lookup</h2></div><span class="source-caption">Pump.fun Developer API · read-only</span></div><form id="pump-profile-form" class="token-lookup-form"><input id="pump-profile-id" type="text" placeholder="Creator profile / user ID…" autocomplete="off" required><button class="button button-secondary" type="submit">Lookup public profile</button></form><div id="pump-profile-result" class="enrichment-block" style="margin-top:12px"><p class="field-note">Optional. This only reads public profile/social information. It is not a token price feed, bonding-curve feed or trade API.</p></div></section>
+          <section class="panel group-intel-panel"><div class="panel-head"><div><div class="panel-kicker">COMMUNITY INTELLIGENCE</div><h2>Telegram group feed</h2></div><button class="button button-secondary" id="group-feed-refresh" type="button">Load recent messages</button></div><p class="field-note" id="group-feed-status">Reads the existing backend Redis feed on demand. If the bot, permissions or Redis are not configured, the source will report that explicitly.</p><div id="group-feed-items" class="group-feed-items"><div class="empty-state compact">No group messages loaded.</div></div></section>
+        </section>
+
+        <section class="page" id="page-alerts" data-page-panel="alerts">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> WATCHLIST & EVENTS</div><h1>Alerts <span class="gradient-text">centre</span></h1><p class="page-subtitle">Watch tokens using live quote data and local price-change rules. Alerts run only while this workspace is open.</p></div><div class="heading-actions"><button class="button button-secondary" id="alerts-refresh" type="button">↻ Refresh watchlist</button></div></div>
+          <section class="panel watchlist-panel"><div class="panel-head"><div><div class="panel-kicker">LIVE WATCHLIST</div><h2>Tracked tokens</h2></div><span class="source-caption" id="watchlist-refresh-stamp">No live quotes</span></div><form class="watch-form" id="watch-form"><input id="watch-mint" type="text" placeholder="Add Solana token mint…" autocomplete="off" required><button class="button button-primary" type="submit">＋ Add token</button></form><div class="table-wrap"><table class="data-table"><thead><tr><th>TOKEN</th><th>LIVE PRICE</th><th>CHANGE SINCE ADDED</th><th>ALERT AT</th><th>STATUS</th><th></th></tr></thead><tbody id="watchlist-rows"><tr><td colspan="6" class="empty-cell">No tokens saved to the watchlist yet.</td></tr></tbody></table></div></section>
+          <section class="panel alert-history-panel"><div class="panel-head"><div><div class="panel-kicker">EVENT LOG</div><h2>Triggered alerts</h2></div><button class="text-button" id="alerts-clear" type="button">Clear local log</button></div><div id="alert-history" class="alert-history"><div class="empty-state compact">No alerts have triggered.</div></div></section>
+        </section>
+
+        <section class="page" id="page-settings" data-page-panel="settings">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> TERMINAL CONTROL</div><h1>Workspace <span class="gradient-text">settings</span></h1><p class="page-subtitle">Preferences are stored locally with rolling recovery snapshots. Export a backup before changing devices.</p></div><div class="heading-actions"><span class="data-stamp" id="settings-saved">Not saved</span></div></div>
+          <div class="settings-grid">
+            <section class="panel settings-card"><div class="panel-head"><div><div class="panel-kicker">APPEARANCE</div><h2>Interface style</h2></div></div><label class="settings-row"><span><b>Colour theme</b><small>Choose the workspace palette.</small></span><select id="setting-theme"><option value="cosmic">Cosmic violet</option><option value="ice">Arctic chrome</option><option value="ember">Solar ember</option></select></label><label class="settings-row"><span><b>Interface density</b><small>Control table and panel spacing.</small></span><select id="setting-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><label class="settings-row"><span><b>Motion effects</b><small>Ambient particles and transitions.</small></span><select id="setting-motion"><option value="on">Enabled</option><option value="reduced">Reduced</option><option value="off">Off</option></select></label></section>
+            <section class="panel settings-card"><div class="panel-head"><div><div class="panel-kicker">AUDIO EXPERIENCE</div><h2>Sound pack</h2></div><span class="source-caption">Original synthesized audio</span></div><label class="settings-row"><span><b>Sound effects</b><small>Tab clicks, confirmation and attention sounds.</small></span><select id="setting-sound"><option value="on">On</option><option value="off">Off</option></select></label><label class="settings-row"><span><b>Sound pack</b><small>Pixel-style sounds are original, not copied game audio.</small></span><select id="setting-sound-pack"><option value="pixel">Pixel chimes</option><option value="minimal">Minimal tones</option><option value="off">Silent</option></select></label><label class="settings-row"><span><b>Sound volume</b><small>Master output level.</small><output id="sound-volume-value">35%</output></span><input id="setting-volume" type="range" min="0" max="80" step="5" value="35"></label><button class="button button-secondary full-button" id="sound-test" type="button">♫ Preview sound</button></section>
+            <section class="panel settings-card"><div class="panel-head"><div><div class="panel-kicker">DATA REFRESH</div><h2>Update frequency</h2></div></div><label class="settings-row"><span><b>Major asset snapshot</b><small>Refresh interval for BTC / ETH / SOL.</small></span><select id="setting-market-refresh"><option value="15000">15 seconds</option><option value="30000">30 seconds</option><option value="60000">60 seconds</option></select></label><label class="settings-row"><span><b>Scanner refresh</b><small>New pool scan refresh interval.</small></span><select id="setting-scanner-refresh"><option value="30000">30 seconds</option><option value="60000">60 seconds</option><option value="120000">2 minutes</option></select></label><label class="settings-row"><span><b>Notifications</b><small>Browser notifications when available.</small></span><select id="setting-notifications"><option value="off">Off</option><option value="on">On</option></select></label></section>
+            <section class="panel settings-card"><div class="panel-head"><div><div class="panel-kicker">TRADE SAFETY</div><h2>Order guardrails</h2></div></div><label class="settings-row"><span><b>Slippage tolerance</b><small>Sent to Jupiter in basis points.</small></span><select id="setting-slippage"><option value="50">0.5%</option><option value="100">1.0%</option><option value="150">1.5%</option><option value="200">2.0%</option></select></label><label class="settings-row"><span><b>Maximum quoted price impact</b><small>Reject orders reporting a larger impact.</small></span><select id="setting-impact"><option value="1">1%</option><option value="2">2%</option><option value="3">3%</option></select></label><div class="settings-warning">Guardrails reduce some risks but cannot guarantee token safety, execution quality or successful exits.</div></section>
+          </div>
+          <section class="panel settings-save-panel"><div><div class="panel-kicker">PREFERENCES & RECOVERY</div><h2>Save workspace settings</h2><p>Each save keeps a timestamped recovery snapshot (up to 20). Restore the previous snapshot or export an encrypted-by-you JSON backup for safekeeping.</p></div><div class="settings-save-actions"><button class="button button-secondary" id="settings-export" type="button">Export backup</button><button class="button button-secondary" id="settings-import-button" type="button">Import backup</button><input id="settings-import-file" type="file" accept="application/json" hidden><button class="button button-ghost" id="settings-restore" type="button">Restore previous</button><button class="button button-primary" id="settings-save" type="button">Save settings</button></div><div class="settings-feedback" id="settings-feedback" aria-live="polite">Settings are loaded from this device.</div></section>
+          <section class="panel source-registry-panel"><div class="panel-head"><div><div class="panel-kicker">CONNECTED ECOSYSTEM</div><h2>Data source registry</h2></div><span class="source-caption" id="registry-summary">Checking source availability…</span></div><div id="source-registry" class="source-registry"></div><p class="source-disclaimer">A link in the registry does not mean its API is configured. Metered providers are not called unless a server-side key and an explicit on-demand action are enabled. Risk data is incomplete and can never certify that a token is safe.</p></section>
+        </section>
+      </main>
+      <footer class="workspace-footer"><span>TOPLAD WORKSPACE</span><span>LIVE PROVIDER DATA · NO SIMULATED VALUES</span><span id="footer-clock">--:--:--</span></footer>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-relevant="additions"></div>
+  <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js" defer></script>
+  <script src="https://unpkg.com/@solana/web3.js@1.98.4/lib/index.iife.min.js" defer></script>
+  <script src="/terminal/app.js?v=1" defer></script>
+  <script src="/terminal/live-swap.js?v=1" defer></script>
+</body>
+</html>
