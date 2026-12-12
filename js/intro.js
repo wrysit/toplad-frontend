@@ -6,9 +6,17 @@
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl', { alpha:false, antialias:true, powerPreference:'low-power' });
   let raf = 0, start = 0, program = null, buffer = null;
-  const finish = () => { cancelAnimationFrame(raf); root.classList.add('is-leaving'); window.setTimeout(() => root.remove(), 1300); };
-  root.querySelector('[data-intro-skip]')?.addEventListener('click', finish);
-  if (reduced) { window.setTimeout(finish, 2600); return; }
+  const destination = root.dataset.destination || 'https://toplad-trading-agent-964p.vercel.app/memecoins.html';
+  let leaving = false;
+  const finish = () => {
+    if (leaving) return;
+    leaving = true;
+    cancelAnimationFrame(raf);
+    root.classList.add('is-leaving');
+    window.setTimeout(() => { window.location.replace(destination); }, 950);
+  };
+  root.querySelector('[data-intro-skip]')?.addEventListener('click', (event) => { event.preventDefault(); finish(); });
+  if (reduced) { window.setTimeout(finish, 1200); return; }
   if (!gl) { window.setTimeout(finish, 7600); return; }
 
   const vertex = `
