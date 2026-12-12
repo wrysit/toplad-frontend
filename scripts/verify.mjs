@@ -21,6 +21,7 @@ const html = fs.readFileSync(path.join(root, "terminal/index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "terminal/app.js"), "utf8");
 const swap = fs.readFileSync(path.join(root, "terminal/live-swap.js"), "utf8");
 const config = fs.readFileSync(path.join(root, "js/config.js"), "utf8");
+const intro = fs.readFileSync(path.join(root, "js/intro.js"), "utf8");
 const gateway = fs.readFileSync(path.join(root, "api/gateway.js"), "utf8");
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -45,6 +46,7 @@ if (apiFiles.length !== 1 || apiFiles[0] !== "gateway.js") {
 }
 if (!/USE_MOCK_DATA:\s*false/.test(config)) throw new Error("Mock mode must remain disabled.");
 if (!/PAPER_TRADING_ENABLED:\s*false/.test(config)) throw new Error("Paper trading must remain disabled.");
+if (intro.includes("toplad-next.vercel.app") || !intro.includes("/terminal/")) throw new Error("Galaxy intro must route only to the active /terminal/ workspace.");
 if (/USE_MOCK_DATA:\s*true|PAPER_TRADING_ENABLED:\s*true|demoTrade|sampleTokens/.test(html + app + swap + gateway + config)) {
   throw new Error("Mock or paper-trading implementation detected in runtime files.");
 }
@@ -52,6 +54,7 @@ if (swap.includes("https://api.jup.ag") || swap.includes("/api/solana-rpc")) {
   throw new Error("Wallet execution/RPC must use the same-origin TopLad gateway.");
 }
 if (!gateway.includes('if (jupiterKey) headers["x-api-key"]=jupiterKey') || !gateway.includes('if (key) headers["x-api-key"]=key')) throw new Error("Jupiter must support the keyless rate-limited tier and optional private API key.");
+if (!swap.includes("lastOrderRequestAt") || !swap.includes("elapsed<2200")) throw new Error("Keyless Jupiter quote requests must be locally rate-limited.");
 if (!gateway.includes('action === "solana-rpc"') || !gateway.includes('action === "jupiter-order"') || !gateway.includes('action === "jupiter-execute"')) {
   throw new Error("Required allow-listed wallet routes are missing from the gateway.");
 }

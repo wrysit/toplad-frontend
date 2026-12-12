@@ -361,9 +361,9 @@
 
   function statusLabel(status) {
     const s = String(status || "").toLowerCase();
-    if (s === "public") return "PUBLIC";
-    if (s === "proxied") return "PROXIED";
-    if (s === "configured") return "CONNECTED";
+    if (s === "public") return "PUBLIC ACCESS";
+    if (s === "proxied") return "OPTIONAL PROXY";
+    if (s === "configured") return "KEY CONFIGURED";
     if (s === "missing-key") return "KEY MISSING";
     if (s === "available-not-enabled") return "AVAILABLE · OFF";
     if (s === "metered-not-active") return "METERED · OFF";
@@ -377,8 +377,8 @@
     const quoteButton = $("live-swap-quote-button");
     if (quoteButton) quoteButton.disabled = !ready;
     if (!ready) {
-      $("trade-execution-status").textContent = "JUPITER KEY MISSING";
-      $("live-swap-status").textContent = "Live trading is locked because this Vercel project has no Jupiter API key. Add JUPITER_API_KEY as a private server-side environment variable, then redeploy before requesting a swap quote.";
+      $("trade-execution-status").textContent = "JUPITER ACCESS UNAVAILABLE";
+      $("live-swap-status").textContent = "Jupiter access could not be confirmed. Check the gateway connection and retry; the live quote button stays disabled until access is available.";
     } else {
       $("trade-execution-status").textContent = connectedWalletAddress() ? "WALLET CONNECTED" : "AWAITING WALLET";
       if (quoteButton) quoteButton.title = "Request a fresh Jupiter V2 order.";
@@ -388,10 +388,10 @@
   function renderSourceHealth() {
     const sources = state.health && Array.isArray(state.health.sources) ? state.health.sources : [];
     const active = sources.filter(s => sourceIsActive(s.status)).length;
-    $("system-source-count").textContent = active + " active / " + sources.length + " sources";
-    $("system-live-label").textContent = active ? "ONLINE" : "DEGRADED";
+    $("system-source-count").textContent = active + " accessible / " + sources.length + " sources";
+    $("system-live-label").textContent = active ? "ACCESS READY" : "ACCESS LIMITED";
     $("system-bar-fill").style.width = (sources.length ? Math.round(active / sources.length * 100) : 0) + "%";
-    $("source-health-label").textContent = active + " / " + sources.length + " active";
+    $("source-health-label").textContent = active + " / " + sources.length + " accessible";
     updateTradeProviderState();
     const visible = sources.slice(0, 8);
     $("overview-source-health").innerHTML = visible.map(s => {
@@ -403,7 +403,7 @@
     const missing = sources.filter(s => !sourceIsActive(s.status));
     missing.slice(0, 3).forEach(s => notices.push(s.name + " · " + statusLabel(s.status)));
     if (missing.length > 3) notices.push((missing.length - 3) + " additional sources are not configured.");
-    if (!missing.length) notices.push("All currently configured public and proxied feeds are available.");
+    if (!missing.length) notices.push("Access is configured for these sources; actual freshness is shown on each page. This panel is not a continuous uptime probe.");
     $("overview-notices").innerHTML = notices.map((n, i) =>
       '<div class="notice-row"><i class="notice-dot ' + (i === 0 && missing.length ? "" : "neutral") + '"></i><span>' + escapeHtml(n) + '</span></div>'
     ).join("");
@@ -412,7 +412,7 @@
   function renderSourceRegistry() {
     const sources = state.health && Array.isArray(state.health.sources) ? state.health.sources : [];
     const active = sources.filter(s => sourceIsActive(s.status)).length;
-    $("registry-summary").textContent = active + " active · " + (sources.length - active) + " optional / disconnected";
+    $("registry-summary").textContent = active + " public / configured · " + (sources.length - active) + " optional / disconnected";
     $("source-registry").innerHTML = sources.map(s => {
       const st = sourceState(s.status);
       return '<article class="source-card"><i class="health-dot ' + st + '"></i><div class="source-copy"><b>' +

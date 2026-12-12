@@ -11,7 +11,7 @@
  const MIN_SOL_RESERVE=0.01;
  const MAX_PRICE_IMPACT_PCT=3;
  const HISTORY_KEY="toplad-live-swaps-v1";
- let provider=null,wallet=null,orderState=null,busy=false,orderAt=0,orderInfo=null,sharedSecret=null;
+ let provider=null,wallet=null,orderState=null,busy=false,orderAt=0,orderInfo=null,sharedSecret=null,lastOrderRequestAt=0;
  const base58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
  const status=(msg,error=false)=>{const e=$("live-swap-status");if(e){e.textContent=msg;e.style.color=error?"var(--red)":"var(--muted)"}};
  const short=s=>s?s.slice(0,6)+"…"+s.slice(-6):"";
@@ -72,6 +72,9 @@
    amountRaw=requestedRaw.toString();
    inputMint=f.mint;outputMint=SOL;amountLabel=f.amount+" token";
   }
+  const elapsed=Date.now()-lastOrderRequestAt;
+  if(elapsed<2200)throw Error("Jupiter keyless tier is rate-limited. Wait "+Math.ceil((2200-elapsed)/1000)+" second(s) before requesting another quote.");
+  lastOrderRequestAt=Date.now();
   const outDecimals=outputMint===SOL?9:await getDecimals(outputMint);
   let tradePrefs={};try{tradePrefs=JSON.parse(localStorage.getItem("toplad-workspace-settings-v1")||"{}")}catch(e){}
   const slippageBps=Math.max(50,Math.min(200,Number(tradePrefs.slippageBps)||100));
