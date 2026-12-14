@@ -23,3 +23,9 @@
 - **Decision:** Keep order building and execution manual. Every swap needs a fresh Jupiter order, explicit Phantom signature, and Jupiter execution confirmation.
 - **Context:** The frontend has no secure server-side private-key custody or automated strategy backend. Manual Phantom signing keeps signing authority with the owner.
 - **Consequences:** No unattended signing or automated real-money trading. Wallet seeds/private keys are never requested, transmitted to TopLad or stored by the gateway. This decision does not imply that any swap has been test-broadcast.
+
+## DEC-005 — Fail closed on missing Jupiter price impact and cap slippage
+- **Date:** 2026-12-14
+- **Decision:** The browser rejects a Jupiter quote if price-impact data is missing or unparseable. A configured maximum impact is enforced. Slippage is hard-capped at 150 basis points (1.5%) in both client and gateway.
+- **Context:** Manual live swaps must not proceed when a key quote-risk field is unknown, and the user's Grok Core specification sets a 1.5% maximum slippage.
+- **Consequences:** The Settings selector cannot exceed 1.5%; callers cannot bypass this with a direct gateway request. A missing impact value is a refusal, not an implicit pass. This does not certify token safety or guarantee execution.
