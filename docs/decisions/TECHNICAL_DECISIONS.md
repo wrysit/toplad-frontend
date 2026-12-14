@@ -29,3 +29,9 @@
 - **Decision:** The browser rejects a Jupiter quote if price-impact data is missing or unparseable. A configured maximum impact is enforced. Slippage is hard-capped at 150 basis points (1.5%) in both client and gateway.
 - **Context:** Manual live swaps must not proceed when a key quote-risk field is unknown, and the user's Grok Core specification sets a 1.5% maximum slippage.
 - **Consequences:** The Settings selector cannot exceed 1.5%; callers cannot bypass this with a direct gateway request. A missing impact value is a refusal, not an implicit pass. This does not certify token safety or guarantee execution.
+
+## DEC-006 — Do not promote browser-local auto-trading prototypes to live production
+- **Date:** 2026-12-14
+- **Decision:** Keep experimental `feature/real-money-mode` and `feature/phantom-approval-queue-gbp1` out of the production frontend.
+- **Context:** The real-money prototype stores daily caps and cooldowns in browser localStorage, and its branch README conflicts with the presence of the live module by still calling the project paper-only. The approval queue depends on routes not in the current backend API.
+- **Consequences:** Current live trading remains explicit manual Phantom approval. Any automated execution must have server-side authoritative risk limits, durable state, clear execution receipt handling, tested failure recovery, and owner kill controls before integration.
