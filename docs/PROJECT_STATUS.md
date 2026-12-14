@@ -35,6 +35,7 @@ The terminal workspace replaces the earlier mock starter shell:
 - The eight agents, autonomous trade selection, automatic stop-loss/TP management, central Python service, SQLite trade ledger, stages, daily loss engine, automatic vault sweeps, Telegram owner command control and the 20 break tests are not implemented in this frontend workspace.
 - Market discovery scores and the RugCheck report are research signals, not a complete 14-check GUARD audit or proof a token is safe.
 - Quotes are estimates. Liquidity, slippage, transfer taxes, transaction landing, and sellability can differ from displayed data.
+- Manual swap guardrails enforce a maximum 1.5% slippage in both browser and gateway; missing/unusable reported price-impact data blocks the sign flow. The 0.01 SOL reserve is a minimum, not a guarantee of all future fees/rent.
 - Wallet snapshots, settings, watchlist, alerts and swap history are local to the browser/device; they are not cloud-synchronised.
 - The Jupiter keyless tier is rate-limited. Optional Solana Tracker, Birdeye, Cookin, Pump.fun profile and Helius enrichments require private environment variables in the frontend Vercel project.
 - Telegram/Redis group feed is optional and can be unavailable because it depends on the protected legacy backend.
