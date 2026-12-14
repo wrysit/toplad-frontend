@@ -14,6 +14,10 @@
 - Merged PR #6 into `main` as `c7723889b4b48962605619606411f820f99a92c9`.
 - Vercel production deployment for the merge commit reports READY.
 - Authenticated browser smoke testing was not completed because Vercel SSO protection remains enabled; no live wallet or transaction was tested.
+- Hardened the manual swap flow: browser and gateway now cap slippage at 150 bps (1.5%), and missing or unparseable Jupiter price-impact data blocks the sign flow.
+- Extended static verification to assert those swap guardrails.
+- Audited unmerged `feature/real-money-mode` and `feature/phantom-approval-queue-gbp1` backend prototypes without modifying them. Excluded them from production because the former relies on browser-local spend caps/cooldowns and the latter expects endpoints not present in the current deployed backend.
+- GitHub Actions verification passed on the final docs commit (`5acebba722f320bb23870e3780e65879e67c99a3`). Vercel production deployment for that same commit reports READY.
 - No wallet was connected, no live transaction signed/broadcast, and no funds moved.
 
 ## 2026-12-14 — Initial frontend/backend implementation audit
