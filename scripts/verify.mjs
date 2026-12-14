@@ -55,6 +55,8 @@ if (swap.includes("https://api.jup.ag") || swap.includes("/api/solana-rpc")) {
 }
 if (!gateway.includes('if (jupiterKey) headers["x-api-key"]=jupiterKey') || !gateway.includes('if (key) headers["x-api-key"]=key')) throw new Error("Jupiter must support the keyless rate-limited tier and optional private API key.");
 if (!swap.includes("lastOrderRequestAt") || !swap.includes("elapsed<2200")) throw new Error("Keyless Jupiter quote requests must be locally rate-limited.");
+if (!swap.includes("Math.min(150") || !gateway.includes("slippageBps>150")) throw new Error("Jupiter slippage must be capped at 1.5% in both browser and gateway.");
+if (!swap.includes("impactPct===null") || !swap.includes("did not return usable price-impact data")) throw new Error("Missing/unusable Jupiter price impact must block signing.");
 if (!gateway.includes('action === "solana-rpc"') || !gateway.includes('action === "jupiter-order"') || !gateway.includes('action === "jupiter-execute"')) {
   throw new Error("Required allow-listed wallet routes are missing from the gateway.");
 }
