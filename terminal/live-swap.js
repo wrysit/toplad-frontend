@@ -77,8 +77,8 @@
   lastOrderRequestAt=Date.now();
   const outDecimals=outputMint===SOL?9:await getDecimals(outputMint);
   let tradePrefs={};try{tradePrefs=JSON.parse(localStorage.getItem("toplad-workspace-settings-v1")||"{}")}catch(e){}
-  const slippageBps=Math.max(50,Math.min(200,Number(tradePrefs.slippageBps)||100));
-  const maxImpactPct=Math.max(1,Math.min(3,Number(tradePrefs.maxImpact)||3));
+  const slippageBps=Math.max(50,Math.min(150,Number(tradePrefs.slippageBps)||100));
+  const maxImpactPct=Math.max(1,Math.min(MAX_PRICE_IMPACT_PCT,Number(tradePrefs.maxImpact)||MAX_PRICE_IMPACT_PCT));
   const params=new URLSearchParams({inputMint,outputMint,amount:amountRaw,taker:wallet,slippageBps:String(slippageBps)});
   status("Requesting a fresh Jupiter quote…");
   const response=await fetch(JUP+"?action=jupiter-order&"+params.toString(),{headers:{accept:"application/json"}});
@@ -87,7 +87,8 @@
   const out=fromRaw(body.outAmount||"0",outDecimals);
   const impactRaw=body.priceImpactPct??body.priceImpact??null;
   let impactPct=null;if(impactRaw!==null&&Number.isFinite(Number(impactRaw)))impactPct=body.priceImpactPct!==undefined?Number(impactRaw)*100:Number(impactRaw);
-  if(impactPct!==null&&impactPct>maxImpactPct)throw Error("Quote rejected: price impact "+impactPct.toFixed(2)+"% exceeds your "+maxImpactPct+"% settings limit");
+  if(impactPct===null||!Number.isFinite(impactPct))throw Error("Quote rejected: Jupiter did not return usable price-impact data. No transaction will be signed.");
+  if(impactPct>maxImpactPct)throw Error("Quote rejected: price impact "+impactPct.toFixed(2)+"% exceeds your "+maxImpactPct+"% settings limit");
   const route=Array.isArray(body.routePlan)?body.routePlan.map(x=>x.swapInfo?.label||x.label).filter(Boolean).join(" → "):"Jupiter routed";
   orderState=body;orderAt=Date.now();orderInfo={mode:f.mode,mint:f.mint,inputMint,outputMint,amountRaw,amountLabel,inputDecimals,outDecimals,out,impactPct,route};
   $("live-swap-quote").hidden=false;
