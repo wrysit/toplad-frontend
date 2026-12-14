@@ -10,7 +10,10 @@
 - Removed the unused mock starter page modules, mock-data file, starter ZIP, and temporary archive-expansion workflow from the active app tree.
 - Retained the project knowledge base and Grok Core source specification.
 - Added/updated docs to make clear that the current terminal is manual and wallet-approved; it is not the autonomous eight-agent Grok Core.
-- Static verification passed on the merged workspace commit. A fresh run is in progress for the subsequent documentation-only changes.
+- Static verification passed on the merge commit on `main` (GitHub Actions run `49234221115`).
+- Merged PR #6 into `main` as `c7723889b4b48962605619606411f820f99a92c9`.
+- Vercel production deployment for the merge commit reports READY.
+- Authenticated browser smoke testing was not completed because Vercel SSO protection remains enabled; no live wallet or transaction was tested.
 - No wallet was connected, no live transaction signed/broadcast, and no funds moved.
 
 ## 2026-12-14 — Initial frontend/backend implementation audit
