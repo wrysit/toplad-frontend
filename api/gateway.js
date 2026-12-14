@@ -543,7 +543,7 @@ module.exports = async function handler(req, res) {
       const inputMint=String(req.query?.inputMint||""), outputMint=String(req.query?.outputMint||"");
       const taker=String(req.query?.taker||""), amount=String(req.query?.amount||"");
       const slippageBps=Number(req.query?.slippageBps||100);
-      if (![inputMint,outputMint,taker].every(x=>BASE58.test(x))||inputMint===outputMint||!/^\d{1,40}$/.test(amount)||BigInt(amount)<=0n||!Number.isInteger(slippageBps)||slippageBps<1||slippageBps>5000) return send(res,400,{ok:false,error:"Invalid swap order parameters."});
+      if (![inputMint,outputMint,taker].every(x=>BASE58.test(x))||inputMint===outputMint||!/^\d{1,40}$/.test(amount)||BigInt(amount)<=0n||!Number.isInteger(slippageBps)||slippageBps<1||slippageBps>150) return send(res,400,{ok:false,error:"Invalid swap order parameters."});
       const qs=new URLSearchParams({inputMint,outputMint,taker,amount,slippageBps:String(slippageBps),maxSupportedTransactionVersion:"0"});
       const headers={}; if (jupiterKey) headers["x-api-key"]=jupiterKey;
       const result=await fetchJson(JUPITER+"/order?"+qs.toString(),{headers});
