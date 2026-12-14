@@ -68,9 +68,10 @@ No provider secrets are embedded in the app. The frontend Vercel project was fou
 ## User-controlled trading safeguards
 
 - Every trade requires a fresh Jupiter order and an explicit Phantom signature.
-- The client checks the connected wallet's SOL reserve and verified token balance before requesting a quote.
+- The client checks the connected wallet's SOL reserve and verified token balance before requesting a quote. The 0.01 SOL reserve is a minimum guardrail, not a guarantee that all network fees or account-rent costs will be covered.
 - Quote freshness is limited locally; the quote is invalidated before signing if too old.
-- The user's Settings slippage and maximum reported price impact limits are passed through and checked.
+- Slippage is capped at 1.5% in both the browser and server-side gateway.
+- Missing or unparseable Jupiter price-impact data rejects the quote; a quote must report impact before the sign button is shown. The configured maximum impact cap is also enforced.
 - No unattended signing, automatic trade execution, paper trading or server-side private-key custody exists.
 - A transaction is only reported as completed after Jupiter returns a successful execution status.
 
