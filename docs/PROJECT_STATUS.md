@@ -3,51 +3,56 @@
 Last updated: 2026-12-14
 
 ## Source of truth
-- Active frontend repository: `wrysit/toplad-frontend`, branch `main`.
-- `toplad-next` is discontinued. Do not use it as the active application or destination.
-- Separate backend/legacy app repository: `wrysit/toplad-trading-agent`. It has been inspected for integration planning; preserve its current working behaviour and do not casually restructure it.
+- Active frontend repository: `wrysit/toplad-frontend`.
+- Active application branch: `main` after the terminal workspace is merged; current implementation is being validated in `feature/terminal-live-workspace`.
+- `toplad-next` is discontinued. Never use its old domain as an application destination.
+- Separate backend repository: `wrysit/toplad-trading-agent`. It remains unchanged and is not the live trading engine.
 
 ## Product goal
-Deliver a clean, genuinely usable Solana trading application. Prioritise working navigation, accurate live market data, clear token research, reliable portfolio/position tracking, robust paper execution, secure wallet connection/signing, and auditable risk controls. Cosmetics and optional add-ons come later.
+A clean, usable Solana trading terminal with live market discovery, token research, charts, wallet balances, watchlists, alerts, and user-approved trading. Prioritise reliable core functionality and honest data states before cosmetics or optional enrichments.
 
-Real-money execution must remain disabled until transaction signing, quote validation, simulation, slippage/priority-fee handling, position reconciliation, stop/exit reliability, kill switch, key custody, and failure recovery are independently verified. Never describe an unimplemented feature as working.
+## Frontend implementation being integrated
+The terminal workspace replaces the earlier mock starter shell:
+- Root `index.html` preserves the galaxy introduction and routes to `/terminal/`.
+- `terminal/index.html`, `terminal/app.js`, `terminal/live-swap.js`, and `terminal/styles.css` form the mobile-first workspace.
+- `api/gateway.js` is the single allow-listed Vercel API function; the frontend uses it for fixed upstream market, chart, risk, research, read-only Solana RPC and Jupiter swap actions.
+- `scripts/verify.mjs` and `.github/workflows/toplad-checks.yml` provide source integrity checks.
+- Runtime mock data and browser-only paper-trading features are disabled/removed from the active terminal.
 
-## Initial implementation audit — 2026-12-14
-### Frontend repository
-The recursive `main` tree contains README.md, index.html, css/themes.css, css/toplad-intro.css, js/config.js, js/intro.js, the docs folder, and `toplad-frontend.zip`. The README describes a larger modular UI (api.js, state.js, app.js, page modules, etc.), but those modules are not present as expanded source files in the repository tree. The ZIP archive is the missing source artifact and must be inspected/extracted before modifying the app implementation.
+### Verified source features
+- Live BTC/ETH/SOL spot snapshot (CoinGecko).
+- Solana new-pool/token discovery and pair metrics (GeckoTerminal/DexScreener).
+- Token risk report (RugCheck), metadata research, source links.
+- Real OHLCV charts from GeckoTerminal for pools and Kraken for major assets; EMA overlays.
+- Read-only Phantom wallet connection, native SOL and SPL/Token-2022 balances through the gateway (public Solana RPC; optional Helius).
+- Watchlist, alerts, local preferences and local recovery snapshots.
+- Manual Jupiter Swap API V2 order/execute flow with explicit Phantom signing/approval, quote freshness expiry, wallet SOL reserve and sell-balance checks.
+- Optional enrichments clearly show missing keys or disabled status.
+- Static integrity CI has passed on the existing feature-branch head before its integration merge; the new merge commit is awaiting a fresh CI run.
 
-The current index.html is a cinematic intro only. It links to `toplad-next.vercel.app`, which is stale and must not be used. Confirm or derive the correct destination from the extracted source and current Vercel project before changing it.
+## Important limits — do not overstate
+- This is a manual, user-approved wallet trading terminal, **not** an autonomous Grok Core.
+- The eight agents, autonomous trade selection, automatic stop-loss/TP management, central Python service, SQLite trade ledger, stages, daily loss engine, automatic vault sweeps, Telegram owner command control and the 20 break tests are not implemented in this frontend workspace.
+- Market discovery scores and the RugCheck report are research signals, not a complete 14-check GUARD audit or proof a token is safe.
+- Quotes are estimates. Liquidity, slippage, transfer taxes, transaction landing, and sellability can differ from displayed data.
+- Manual swap guardrails enforce a maximum 1.5% slippage in both browser and gateway; missing/unusable reported price-impact data blocks the sign flow. The 0.01 SOL reserve is a minimum, not a guarantee of all future fees/rent.
+- Wallet snapshots, settings, watchlist, alerts and swap history are local to the browser/device; they are not cloud-synchronised.
+- The Jupiter keyless tier is rate-limited. Optional Solana Tracker, Birdeye, Cookin, Pump.fun profile and Helius enrichments require private environment variables in the frontend Vercel project.
+- Telegram/Redis group feed is optional and can be unavailable because it depends on the protected legacy backend.
+- Vercel's existing SSO protection has not been weakened. A READY deployment alone does not establish a successful authenticated browser test.
+- No wallet has been connected in this work, no live transaction has been signed or broadcast, and no funds have been moved.
 
-The Vercel `toplad-frontend` project has a latest READY production deployment and aliases including `toplad-frontend.vercel.app`. Project settings report SSO protection enabled for non-custom domains, so an unauthenticated visitor may see a protection page. This is not proof that the app itself works end-to-end.
-
-### Separate backend repository
-The `wrysit/toplad-trading-agent` README describes the project as market research and paper trading only. It documents:
-- Read-only BTC/ETH/SOL snapshot data and Solana token discovery using public market-data providers.
-- Basic screening heuristics, not a full security audit.
-- Browser-local simulated portfolio and paper trade history.
-- Telegram test notifications and optional AI paper-position advisers.
-- No wallet connection, private-key handling, or live order execution.
-
-The backend code therefore cannot currently be treated as a live trading engine or as implementation of the full eight-agent Grok Core specification. Its existing paper trading and market research are useful foundations, but they need a careful audit and integration plan.
-
-## Current verified status
-- Documentation/specification and roadmap: present in this repository.
-- Full frontend source: present only as a ZIP archive; not yet expanded/audited.
-- Current frontend entry point: intro/redirect only.
-- Separate backend: read-only market research and paper trading according to its README; live trading absent.
-- Grok Core eight-agent orchestration: not verified as implemented.
-- Secure live wallet execution: not implemented in the inspected backend README.
-- Current Vercel deployment: READY; SSO protection is enabled on non-custom domains.
+## Separate backend status
+The README and source in `wrysit/toplad-trading-agent` describe a research/paper-trading app: public market data, candidate scanner, browser-local simulated portfolio, Telegram test notifications, optional AI paper advisers. It explicitly has no wallet connection or real-money order execution. Preserve this repo and its data; the new frontend does not modify it.
 
 ## Immediate next tasks
-1. Obtain and inspect `toplad-frontend.zip`; extract the actual UI source into the active repository without losing the design the user likes.
-2. Audit all current backend routes, state/persistence, external providers, Telegram flows, and Vercel environment configuration before changing them.
-3. Fix the stale intro destination based on the extracted app and verified deployment route.
-4. Connect frontend screens to verified backend endpoints; label unavailable/stale data honestly.
-5. Replace browser-only portfolio state with durable server-side persistence before relying on it across devices or sessions.
-6. Add paper execution and deterministic risk tests first.
-7. Design a non-custodial wallet-signing path for any later live execution; never ask the user to paste a seed phrase or private key into chat.
-8. Keep real-money trading disabled until all critical safety and recovery tests pass and the owner explicitly authorises the final go-live flow.
+1. Complete CI verification on the integrated terminal workspace and merge to `main`.
+2. Verify the Vercel production deployment is READY and inspect the site with an authenticated browser session; SSO remains enabled.
+3. Exercise snapshot, scanner, risk, research, charts, read-only wallet and UI persistence on a live browser.
+4. Connect Phantom using a small test wallet; inspect Jupiter quote and Phantom transaction details before signing anything.
+5. Test wallet/account switching, failed/expired quotes, insufficient SOL, insufficient token balance, transaction failure, and RPC/provider outages.
+6. Decide whether the app remains manual-only or whether a separate, rigorously tested automated backend is in scope.
+7. Only after this: implement autonomous Grok Core, stops/exits, risk engine and persistent audit ledger if explicitly required.
 
 ## Source documents
 - `GROK_CORE_SPEC.md`

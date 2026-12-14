@@ -5,8 +5,42 @@
   if(!root||!canvas)return;
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
-  let raf=0,start=0,leaving=false,revealed=false;
-  const destination=root.dataset.destination||'https://toplad-next.vercel.app';
+  let raf=0,start=0,leaving=false,revealed=false, introAudio=null, introChimePlayed=false;
+  function playIntroCharm(){
+    if(introChimePlayed)return;
+    introChimePlayed=true;
+    try{
+      let prefs={};
+      try{prefs=JSON.parse(localStorage.getItem('toplad-workspace-settings-v1')||'{}')}catch{}
+      if(prefs.introSound===false||prefs.sound==='off'||prefs.soundPack==='off'||Number(prefs.volume??35)<=0)return;
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      introAudio ||= new AudioCtx();
+      if(introAudio.state==='suspended')introAudio.resume();
+      const volume=Math.min(.045,Math.max(0,Number(prefs.volume??35)/100*.055));
+      const pixel=prefs.soundPack!=='minimal';
+      const notes=pixel?[659.25,880,1174.66]:[740,988];
+      const now=introAudio.currentTime;
+      notes.forEach((frequency,index)=>{
+        const oscillator=introAudio.createOscillator(),gain=introAudio.createGain();
+        const startAt=now+index*.115,duration=.2;
+        oscillator.type=pixel?'square':'sine';
+        oscillator.frequency.setValueAtTime(frequency,startAt);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency*.82,startAt+duration);
+        gain.gain.setValueAtTime(.0001,startAt);
+        gain.gain.exponentialRampToValueAtTime(volume,startAt+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,startAt+duration);
+        oscillator.connect(gain);gain.connect(introAudio.destination);
+        oscillator.start(startAt);oscillator.stop(startAt+duration+.025);
+      });
+    }catch(e){/* Intro sound is optional and must never block navigation. */}
+  }
+  /* Browsers require an explicit gesture before audio can play. The first tap/key
+     during the intro unlocks and plays the subtle, user-configurable charm. */
+  const unlockIntroAudio=()=>{playIntroCharm();document.removeEventListener('pointerdown',unlockIntroAudio,true);document.removeEventListener('keydown',unlockIntroAudio,true)};
+  document.addEventListener('pointerdown',unlockIntroAudio,true);
+  document.addEventListener('keydown',unlockIntroAudio,true);
+  const destination=root.dataset.destination||'/terminal/';
   const finish=()=>{if(leaving)return;leaving=true;cancelAnimationFrame(raf);root.classList.add('is-leaving');window.setTimeout(()=>window.location.replace(destination),1050);};
   const reveal=()=>{if(revealed)return;revealed=true;root.classList.add('is-revealed');window.setTimeout(finish,3600);};
   if(reduced){root.classList.add('is-reduced');window.setTimeout(reveal,1200);return;}
