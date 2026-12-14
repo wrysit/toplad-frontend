@@ -46,6 +46,13 @@ The terminal workspace replaces the earlier mock starter shell:
 ## Separate backend status
 The README and source in `wrysit/toplad-trading-agent` describe a research/paper-trading app: public market data, candidate scanner, browser-local simulated portfolio, Telegram test notifications, optional AI paper advisers. It explicitly has no wallet connection or real-money order execution. Preserve this repo and its data; the new frontend does not modify it.
 
+## Unmerged backend prototype audit
+Read-only inspection found two unmerged branches in `wrysit/toplad-trading-agent`:
+- `feature/real-money-mode` contains a browser-side auto-buy/auto-sell prototype. The toggle, daily spend cap, cooldowns and history are held in localStorage; the branch README still describes the project as paper-only and says it has no wallet connection/order execution. A browser-local cap is not an enforceable account-level risk limit and can be reset or bypassed. It is not integrated.
+- `feature/phantom-approval-queue-gbp1` contains a manual candidate-to-Phantom approval queue with a very small per-buy budget, but it expects extra quote/FX endpoints that are not part of the current deployed backend API. It is not integrated.
+
+Neither branch was merged or modified. The current frontend's manual Phantom/Jupiter flow remains the only live execution path. Any future autonomous live trading needs server-side authoritative caps, durable state, independently verified stop/exit handling, idempotent execution, recovery and a kill switch before use.
+
 ## Immediate next tasks
 1. Open `/terminal/` through an authenticated Vercel session and complete the browser smoke test; SSO protection remains enabled.
 2. Exercise snapshot, scanner, risk, research, charts, read-only wallet and UI persistence in the live browser.
