@@ -3,47 +3,53 @@
 Last updated: 2026-12-14
 
 ## Source of truth
-- Repository: `wrysit/toplad-frontend`
-- Branch: `main`
-- Active project: TopLad Frontend
-- Discontinued: `toplad-next` no longer exists. Do not refer to it as the active repository or deployment.
-- Separate backend: `wrysit/toplad-trading-agent`; do not modify it unless explicitly requested.
+- Active frontend repository: `wrysit/toplad-frontend`, branch `main`.
+- `toplad-next` is discontinued. Do not use it as the active application or destination.
+- Separate backend/legacy app repository: `wrysit/toplad-trading-agent`. It has been inspected for integration planning; preserve its current working behaviour and do not casually restructure it.
 
-## Current product direction
-The user supplied a detailed Grok Core concept/specification for a private, 24/7 Solana trading system with one central Python core and eight specialised agents. The frontend should ultimately make this system observable and controllable without pretending that planned backend capabilities already exist.
+## Product goal
+Deliver a clean, genuinely usable Solana trading application. Prioritise working navigation, accurate live market data, clear token research, reliable portfolio/position tracking, robust paper execution, secure wallet connection/signing, and auditable risk controls. Cosmetics and optional add-ons come later.
 
-See:
-- [Grok Core specification](GROK_CORE_SPEC.md)
-- [Reported metrics and evidence notes](GROK_CORE_EVIDENCE.md)
-- [Implementation roadmap and task register](GROK_CORE_ROADMAP.md)
+Real-money execution must remain disabled until transaction signing, quote validation, simulation, slippage/priority-fee handling, position reconciliation, stop/exit reliability, kill switch, key custody, and failure recovery are independently verified. Never describe an unimplemented feature as working.
 
-## Source intake — 2026-12-14
-Inspected the user-provided written specification, seven screenshots, and a 16.95-second screen recording. The recording shows a dark dashboard concept with a central core/agent visual, agent identities, activity/status matrix, candidate/event feed, and performance panels.
+## Initial implementation audit — 2026-12-14
+### Frontend repository
+The recursive `main` tree contains README.md, index.html, css/themes.css, css/toplad-intro.css, js/config.js, js/intro.js, the docs folder, and `toplad-frontend.zip`. The README describes a larger modular UI (api.js, state.js, app.js, page modules, etc.), but those modules are not present as expanded source files in the repository tree. The ZIP archive is the missing source artifact and must be inspected/extracted before modifying the app implementation.
 
-The source proposes:
-- One Python service on Ubuntu (2 vCPU, 4 GB), SQLite core queue/ledger, restart after crash.
-- Eight agents: SCOUT, GUARD, WHALE, PULSE, SKEPTIC, SNIPER, BANKER, BOSS.
-- A 0.30/0.25/0.25/0.10/0.10 conviction formula and 0.78 review threshold.
-- Three balance stages, strict risk limits, ARMED/CAREFUL/STAND DOWN modes, a kill switch, Telegram control, and a destination-only profit vault.
-- 20 break tests before live trading.
+The current index.html is a cinematic intro only. It links to `toplad-next.vercel.app`, which is stale and must not be used. Confirm or derive the correct destination from the extracted source and current Vercel project before changing it.
 
-Reported figures include $100 to $78,521 over 30 days, 104,862 scanned, 1,377 fills (941 green / 436 red), 100,956 GUARD kills, about 9-minute average hold, $15,684 shown in the vault, and −11.8% maximum drawdown. These are source claims, not independently verified results. The arithmetic and unresolved reconciliation are documented in GROK_CORE_EVIDENCE.md.
+The Vercel `toplad-frontend` project has a latest READY production deployment and aliases including `toplad-frontend.vercel.app`. Project settings report SSO protection enabled for non-custom domains, so an unauthenticated visitor may see a protection page. This is not proof that the app itself works end-to-end.
 
-## Existing repository inspection finding
-The current `index.html` previously inspected is an intro/landing page and contains a destination pointing to `https://toplad-next.vercel.app`. This is stale because `toplad-next` has been discontinued. Treat it as a known integration/deployment mismatch. Do not guess a replacement URL.
+### Separate backend repository
+The `wrysit/toplad-trading-agent` README describes the project as market research and paper trading only. It documents:
+- Read-only BTC/ETH/SOL snapshot data and Solana token discovery using public market-data providers.
+- Basic screening heuristics, not a full security audit.
+- Browser-local simulated portfolio and paper trade history.
+- Telegram test notifications and optional AI paper-position advisers.
+- No wallet connection, private-key handling, or live order execution.
 
-## Current implementation status
-- Grok Core source documentation: recorded in this repository.
-- Grok Core backend: not verified as implemented.
-- Eight agents: not verified as implemented.
-- Live Solana data and trading: not verified.
-- Burner wallet, vault, Telegram control, risk enforcement, and 20 break tests: not verified.
-- Frontend dashboard: visual direction captured; actual integration still requires repository audit.
+The backend code therefore cannot currently be treated as a live trading engine or as implementation of the full eight-agent Grok Core specification. Its existing paper trading and market research are useful foundations, but they need a careful audit and integration plan.
 
-## Next steps
-1. Audit the full current frontend tree and existing UI/API/state code.
-2. Confirm intended current deployment destination before changing stale intro URL.
-3. Map existing screens to the Grok Core dashboard requirements.
-4. Agree backend/frontend boundaries and inspect the separate backend only when authorised.
-5. Build read-only observability before paper execution.
-6. Keep all live trading disabled until the full break-test and owner confirmation protocol is implemented and verified.
+## Current verified status
+- Documentation/specification and roadmap: present in this repository.
+- Full frontend source: present only as a ZIP archive; not yet expanded/audited.
+- Current frontend entry point: intro/redirect only.
+- Separate backend: read-only market research and paper trading according to its README; live trading absent.
+- Grok Core eight-agent orchestration: not verified as implemented.
+- Secure live wallet execution: not implemented in the inspected backend README.
+- Current Vercel deployment: READY; SSO protection is enabled on non-custom domains.
+
+## Immediate next tasks
+1. Obtain and inspect `toplad-frontend.zip`; extract the actual UI source into the active repository without losing the design the user likes.
+2. Audit all current backend routes, state/persistence, external providers, Telegram flows, and Vercel environment configuration before changing them.
+3. Fix the stale intro destination based on the extracted app and verified deployment route.
+4. Connect frontend screens to verified backend endpoints; label unavailable/stale data honestly.
+5. Replace browser-only portfolio state with durable server-side persistence before relying on it across devices or sessions.
+6. Add paper execution and deterministic risk tests first.
+7. Design a non-custodial wallet-signing path for any later live execution; never ask the user to paste a seed phrase or private key into chat.
+8. Keep real-money trading disabled until all critical safety and recovery tests pass and the owner explicitly authorises the final go-live flow.
+
+## Source documents
+- `GROK_CORE_SPEC.md`
+- `GROK_CORE_EVIDENCE.md`
+- `GROK_CORE_ROADMAP.md`
