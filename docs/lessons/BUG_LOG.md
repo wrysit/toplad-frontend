@@ -11,6 +11,12 @@ Track reproducible defects with date, symptoms, root cause, fix, and verificatio
 - **Fix:** The active intro now routes to the same-repository relative path `/terminal/`.
 - **Verification:** Static verification checks that `js/intro.js` does not contain the old destination and that the workspace route exists.
 
+### LIMIT-004 — Live swap browser and on-chain verification
+- **Recorded:** 2026-12-14
+- **Files:** `terminal/live-swap.js`, `api/gateway.js`
+- **Status:** Static guardrails improved; live browser and test-wallet verification pending.
+- **Details:** Browser and gateway now hard-cap Jupiter slippage at 1.5%, and missing/unusable price-impact data rejects the quote. The app still needs authenticated browser testing, wallet/provider compatibility testing, and a tiny owner-controlled test transaction before any confidence in the end-to-end swap experience.
+
 ## Known limitations / validation required
 ### LIMIT-001 — Manual swap path is not an automated risk engine
 - **Recorded:** 2026-12-14
